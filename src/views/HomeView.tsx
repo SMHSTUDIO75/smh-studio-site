@@ -56,17 +56,25 @@ export function HomeView() {
   };
   const pillHide = () => { if (pillRef.current) pillRef.current.style.opacity = '0'; };
 
-  // Sélection : le projet devient actif quand le haut de sa carte passe aux deux tiers de l'écran
-  // (relevé sur la vidéo Koto : le nom change quand la carte suivante entre dans le tiers bas).
-  const [prev, setPrev] = useState<number | null>(null);
+  // Sélection (code de référence fourni) : une carte devient active quand elle passe au milieu de l'écran
+  // (« top center » → « bottom center », en descendant comme en remontant). Le bloc de gauche apparaît
+  // en fondu lié au scroll, du haut de la section au milieu de l'écran jusqu'au haut à 25 %.
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const mq = matchMedia('(min-width: 1194px)');
     let raf = 0;
     const pick = () => {
       raf = 0;
-      const line = innerHeight * 0.66;
+      const mid = innerHeight / 2;
       let i = 0;
-      cards.current.forEach((el, k) => { if (el && el.getBoundingClientRect().top <= line) i = k; });
-      setActive((a) => { if (a !== i) setPrev(a); return i; });
+      cards.current.forEach((el, k) => { if (el && el.getBoundingClientRect().top <= mid) i = k; });
+      setActive(i);
+      const sec = selRef.current, panel = panelRef.current;
+      if (sec && panel) {
+        const top = sec.getBoundingClientRect().top;
+        const o = mq.matches ? Math.min(1, Math.max(0, (mid - top) / (innerHeight * 0.25))) : 1;
+        panel.style.setProperty('--left-fade', o.toFixed(3));
+      }
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(pick); };
     pick();
@@ -74,7 +82,6 @@ export function HomeView() {
     addEventListener('resize', on);
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, []);
-  const cur = selection[active];
 
   return (
     <>
@@ -104,18 +111,25 @@ export function HomeView() {
 
       <section ref={selRef} aria-labelledby="h-selection" className={s.sel} data-morph={morph}>
         <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
-        <div className={s.panel} aria-hidden="true">
-          <p className={`${s.panelTitle} t-sec`}>{home.selection.title}<span className={s.panelName}>
-            {prev !== null && prev !== active && <span key={`o-${selection[prev].slug}-${active}`} data-out="true">{selection[prev].name}</span>}
-            <span key={cur.slug}>{cur.name}</span>
+        <div ref={panelRef} className={s.panel} aria-hidden="true">
+          {/* Nom qui roule : les projets passés attendent en haut, les suivants en bas, l'actif au centre. */}
+          <p className={`${s.panelTitle} t-sec`} data-left-fade>{home.selection.title}<span className={s.panelName}>
+            {selection.map((p, i) => <span key={p.slug} data-pos={i < active ? 'before' : i > active ? 'after' : 'active'}>{p.name}</span>)}
           </span></p>
-          <p key={`t-${cur.slug}`} className={`${s.panelText} ${s.fade} t-small`}>{cur.intro ?? cur.summary}</p>
-          <div key={`m-${cur.slug}`} className={`${s.panelMini} ${s.fade}`}>
-            {cur.logo && <span className={s.panelLogo} data-mark={cur.logo.mark || undefined} style={{ background: cur.logo.bg }}><img src={media(cur.logo.id)} alt="" /></span>}
-            <div className={s.panelMeta}>
-              <span className="t-small">{cur.summary}</span>
-              <span className="t-over-s c-2">{[cur.year, cur.sector].filter(Boolean).join(', ')}</span>
-            </div>
+          {/* Description et étiquette : fondu croisé (extinction immédiate 167 ms, allumage après 333 ms). */}
+          <div className={`${s.panelText} ${s.fader} t-small`} data-left-fade>
+            {selection.map((p, i) => <p key={p.slug} data-on={i === active}>{p.intro ?? p.summary}</p>)}
+          </div>
+          <div className={`${s.panelMiniWrap} ${s.fader}`} data-left-fade>
+            {selection.map((p, i) => (
+              <div key={p.slug} className={s.panelMini} data-on={i === active}>
+                {p.logo && <span className={s.panelLogo} data-mark={p.logo.mark || undefined} style={{ background: p.logo.bg }}><img src={media(p.logo.id)} alt="" /></span>}
+                <div className={s.panelMeta}>
+                  <span className="t-small">{p.summary}</span>
+                  <span className="t-over-s c-2">{[p.year, p.sector].filter(Boolean).join(', ')}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
         <ul className={s.cards}>

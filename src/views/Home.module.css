@@ -53,16 +53,23 @@
   .selTitleM, .cap { display: none; }
   .panel { display: block; grid-column: 1 / span 6; position: sticky; top: 0; height: 100vh; min-height: 40rem; }
   /* « Sélection » et la première carte arrivent ensemble, alignés (capture Koto : haut de l'image à 28,5 % de l'écran) ;
-     le titre se fige ensuite à cette hauteur pendant que les cartes continuent. */
+     le titre se fige ensuite à cette hauteur pendant que les cartes continuent. Tout le bloc apparaît en fondu lié au scroll. */
+  .panel [data-left-fade] { opacity: var(--left-fade, 0); }
   .panelTitle { position: absolute; top: calc(var(--sel-top) + 0.5rem); left: 0.75rem; right: 0; margin: 0; }
-  /* Masque du nom : marge basse pour les jambages, sorties à ±130 % pour qu'aucun reste de lettre ne dépasse. */
-  .panelName { display: grid; overflow: hidden; padding-bottom: 0.2em; margin-bottom: -0.2em; color: var(--c-text-secondary); }
-  .panelName > span { grid-area: 1 / 1; display: block; animation: sel-name 333ms var(--ease-quiet) 133ms both; }
-  .panelName > span[data-out='true'] { animation: sel-name-out 133ms var(--ease-quiet-exit) both; }
-  .fade { animation: sel-fade 167ms linear 333ms both; }
-  .sel[data-morph='true'] .card { transition: opacity var(--duration-500) linear; }
+  /* Nom qui roule (code de référence) : sortie 133 ms accélérée, entrée 333 ms très douce, simultanées.
+     Masque avec marge basse pour les jambages, positions à ±130 % pour qu'aucun reste de lettre ne dépasse. */
+  .panelName { position: relative; display: grid; overflow: hidden; padding-bottom: 0.2em; margin-bottom: -0.2em; color: var(--c-text-secondary); }
+  .panelName > span { grid-area: 1 / 1; display: block; transition: transform 133ms cubic-bezier(0.75, 0, 0.85, 1); }
+  .panelName > span[data-pos='before'] { transform: translateY(-130%); }
+  .panelName > span[data-pos='after'] { transform: translateY(130%); }
+  .panelName > span[data-pos='active'] { transform: none; transition: transform 333ms cubic-bezier(0, 0, 0, 1); }
+  /* Fondu croisé : on éteint tout de suite (167 ms), on allume après 333 ms, le temps que le nom arrive. */
+  .fader > * { opacity: 0; transition: opacity 167ms linear; }
+  .fader > [data-on='true'] { opacity: 1; transition-delay: 333ms; }
   .panelText { position: absolute; bottom: 7rem; left: 0.75rem; width: 21.125rem; margin: 0; color: var(--c-text-secondary); }
-  .panelMini { position: absolute; bottom: 1.5rem; left: 0.75rem; display: flex; align-items: center; gap: 1rem; }
+  .panelText > p { position: absolute; left: 0; bottom: 0; width: 100%; margin: 0; }
+  .panelMiniWrap { position: absolute; bottom: 1.5rem; left: 0.75rem; right: 0; height: 2.5rem; }
+  .panelMini { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 1rem; }
   .panelMeta { display: flex; flex-direction: column; gap: 0.375rem; }
   /* Vignette du projet affiché (capture Koto) : 40 px, image du projet qui porte son logo. */
   .panelLogo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-xs); background: var(--c-darkest-grey, #141414); overflow: hidden; }
@@ -70,10 +77,10 @@
   .panelLogo[data-mark] img { width: 160%; height: auto; max-width: none; flex-shrink: 0; aspect-ratio: 2 / 1; object-fit: contain; filter: brightness(10); }
   .sel { --sel-top: 28.5vh; }
   .cards { grid-column: 7 / span 10; gap: 0.75rem; margin: 0; padding-top: var(--sel-top); }
-  .card { transition: opacity var(--duration-500) linear; }
+  .card { transition: opacity 167ms linear; }
   .card[data-dim='true'] { opacity: 0.2; }
-  .cardImg { aspect-ratio: auto; height: 30.8125rem; }
-  .allCard { display: flex; align-items: flex-end; justify-content: flex-end; height: 10rem; padding: 2.25rem; border-radius: var(--radius-md); background: var(--c-white-a10); color: var(--c-text-secondary); transition: background-color var(--duration-167) linear, color var(--duration-167) linear; }
+  .cardImg { aspect-ratio: 16 / 9; }
+  .allCard { display: flex; align-items: flex-end; justify-content: flex-end; aspect-ratio: 922 / 168; padding: 2.25rem; border-radius: var(--radius-md); background: var(--c-white-a10); color: var(--c-text-secondary); transition: background-color var(--duration-167) linear, color var(--duration-167) linear; }
   .allCard:hover { background: var(--c-white-a20); color: var(--c-white); }
 }
 
@@ -134,7 +141,4 @@
   .rowText { display: block; }
 }
 
-@keyframes sel-name { from { transform: translateY(130%); } to { transform: none; } }
-@keyframes sel-name-out { from { transform: none; } to { transform: translateY(-130%); } }
-@keyframes sel-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .panelName > span, .fade { animation: none; } .panelName > span[data-out='true'] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .panelName > span, .fader > * { transition: none !important; } }
