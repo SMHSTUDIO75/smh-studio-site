@@ -44,8 +44,9 @@ export function Motion() {
           if (enrichi) {
             document.querySelectorAll<HTMLImageElement>(MEDIA).forEach((img) => {
               if (img.closest('[data-reveal-skip], header, footer, [data-parallax]')) return;
-              // Work en mobile : cartes projet fixes, sans apparition (comme Koto). Tablette et desktop inchangés.
-              if (innerWidth < 834 && img.closest('[data-view="work"]')) return;
+              // Mobile : cartes projet de Work et images des expertises de Services fixes, sans apparition (comme Koto).
+              // Tablette et desktop inchangés.
+              if (innerWidth < 834 && img.closest('[data-view="work"], [data-static-mobile]')) return;
               // GSAP écrit « scale: none » en ligne : on nettoie à la fin pour laisser les zooms CSS au survol (page Work).
               const tw = gsap.from(img, { opacity: 0, scale: 1.06, duration: 1.1, ease: EASE.quiet, clearProps: 'opacity,transform,scale,translate,rotate', paused: true });
               replayOnScroll(img.parentElement ?? img, { start: 'top 92%', play: () => tw.restart(), reset: () => tw.pause(0) });

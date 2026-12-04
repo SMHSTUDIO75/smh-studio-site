@@ -92,7 +92,7 @@ export function ServicesView() {
             {sv.items.map((it, k) => (
               <div key={it.id} id={it.id} ref={(el) => { blocks.current[k] = el; }} className={s.block} data-on={k === active}>
                 <div className={s.head}><h3 className={`${s.name} t-headline`}>{it.name}</h3>{' '}<p className={`${s.phrase} t-headline`}>{it.text}</p></div>
-                <div className={s.mVisual}><img src={media(it.img.id)} alt={it.img.alt} loading="lazy" style={{ background: it.img.bg ?? '#202020' }} /></div>
+                <div className={s.mVisual} data-static-mobile><img src={media(it.img.id)} alt={it.img.alt} loading="lazy" style={{ background: it.img.bg ?? '#202020' }} /></div>
                 <ul className={s.list}>{it.list.map((l, j) => {
                   const on = open[k] === j, cid = `acc-${it.id}-${j}`;
                   return (
