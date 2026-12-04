@@ -1,34 +1,36 @@
 /* ===== Présentation ===== */
-.hero { position: relative; height: 100svh; min-height: 32rem; overflow: hidden; }
-.heroVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--c-darkest-grey); }
-.play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); background: var(--c-button-bg); -webkit-backdrop-filter: blur(var(--blur-glass-strong)); backdrop-filter: blur(var(--blur-glass-strong)); }
-.h1 { position: absolute; left: 1rem; right: 1rem; bottom: 5.75rem; margin: 0; mix-blend-mode: exclusion; }
+/* Ouverture (code de référence) : la vidéo sort du noir en 1,5 s, le titre et le bouton Lire arrivent à 0,5 s (1 s). */
+.hero { position: relative; height: 100svh; min-height: 32rem; overflow: hidden; background: #000; }
+.heroVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; animation: hero-in 1.5s linear backwards; }
+.play { position: absolute; top: 50%; left: 50%; margin-top: -1.5rem; transform: translate(-50%, -50%); width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); background: var(--c-button-bg); -webkit-backdrop-filter: blur(var(--blur-glass-strong)); backdrop-filter: blur(var(--blur-glass-strong)); animation: hero-in 1s linear 0.5s backwards; }
+.h1 { position: absolute; left: 1rem; right: 1rem; bottom: 5.75rem; margin: 0; mix-blend-mode: exclusion; animation: hero-in 1s linear 0.5s backwards; }
 .h1 span { display: block; color: var(--c-text-secondary); }
 .pause { position: absolute; right: 0.5rem; bottom: 0.5rem; width: 1.5rem; height: 1.5rem; color: var(--c-white); }
+@keyframes hero-in { from { opacity: 0; } }
 .intro { min-height: 100svh; padding-top: 0.5rem; }
-.introVideo { margin: 0 0.5rem; width: calc(100% - 1rem); aspect-ratio: 359 / 238; border-radius: var(--radius-sm); object-fit: cover; background: var(--c-darkest-grey); }
+.introVideo, .introRef { margin: 0 0.5rem; width: calc(100% - 1rem); aspect-ratio: 377 / 250; }
+.introVideo { border-radius: var(--radius-sm); object-fit: cover; background: var(--c-darkest-grey); }
 .introText { padding: 3.5rem 1rem 0; margin: 0; }
-@media (min-width: 834px) { .introVideo { aspect-ratio: 818 / 542; } }
 @media (min-width: 1194px) {
   .play { display: none; }
   .h1 { left: 1.75rem; right: auto; bottom: 1.5rem; width: 37.5rem; }
-  .introVideo { aspect-ratio: auto; height: 12.875rem; }
+  .introVideo, .introRef { aspect-ratio: 1496 / 216; }
   .introGrid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; padding: 2.5rem 1rem 0; }
   .introText { grid-column: 1 / span 8; padding: 0 0 0 0.75rem; }
 }
 
-/* Réduction en bandeau (Koto) : la vidéo du haut reste collée et se rogne jusqu'au bandeau ;
-   le texte d'introduction suit son bord bas. Sans animation : deux éléments fixes (repli). */
-.heroWrap, .intro { --band: calc((100vw - 1rem) * 238 / 359); --d: calc(100svh - var(--band) - 0.5rem); }
-.heroWrap { --p: 0; }
-@media (min-width: 834px) { .heroWrap, .intro { --band: calc((100vw - 1rem) * 542 / 818); } }
-@media (min-width: 1194px) { .heroWrap, .intro { --band: 12.875rem; } }
-[data-morph='true'] .heroWrap { height: calc(100svh + var(--d)); }
-[data-morph='true'] .hero { position: sticky; top: 0; min-height: 0; clip-path: inset(calc(var(--p) * 0.5rem) calc(var(--p) * 0.5rem) calc(var(--p) * var(--d)) calc(var(--p) * 0.5rem) round calc(var(--p) * var(--radius-sm))); will-change: clip-path; }
-[data-morph='true'] .h1 { opacity: calc(1 - var(--p) * 2.5); }
-[data-morph='true'] .play, [data-morph='true'] .pause { opacity: calc(1 - var(--p) * 4); }
-[data-morph='true'] .intro { margin-top: calc(-1 * var(--d)); padding-top: 0; min-height: var(--d); }
-[data-morph='true'] .introVideo { display: none; }
+/* Réduction en bandeau (code de référence) : la scène reste collée pendant exactement un écran de scroll ;
+   --p (0 → 1, piloté par GSAP en scrub) rogne la vidéo jusqu'au bandeau (marges 8 px, arrondi 4 px).
+   Sans animation : vidéo plein écran puis bandeau fixe et texte (repli). */
+.heroWrap { --p: 0; --band: calc((100vw - 1rem) * 250 / 377); --d: calc(100svh - var(--band) - 0.5rem); }
+@media (min-width: 1194px) { .heroWrap { --band: calc((100vw - 1rem) * 216 / 1496); } }
+[data-morph='true'] .heroWrap { height: 200svh; margin-bottom: max(0px, calc(var(--intro-h, 100svh) - 100svh)); }
+[data-morph='true'] .stage { position: sticky; top: 0; height: 100svh; }
+[data-morph='true'] .hero { position: absolute; inset: 0; z-index: 1; min-height: 0; clip-path: inset(calc(var(--p) * 0.5rem) calc(var(--p) * 0.5rem) calc(var(--p) * var(--d)) calc(var(--p) * 0.5rem) round calc(var(--p) * var(--radius-sm))); will-change: clip-path; }
+[data-morph='true'] .heroVideo { transform: translate3d(0, calc(var(--p) * -37.5%), 0); }
+[data-morph='true'] .h1 { opacity: calc(1 - var(--p) * 5); }
+[data-morph='true'] .play, [data-morph='true'] .pause { opacity: calc(1 - var(--p) * 5); }
+[data-morph='true'] .intro { position: absolute; top: 0; left: 0; right: 0; min-height: 100svh; }
 .pz { display: none; }
 .cur { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 0.5rem; padding: 6px; border-radius: 2px; background: rgba(18, 18, 18, .2); -webkit-backdrop-filter: blur(2.5rem); backdrop-filter: blur(2.5rem); color: var(--c-white); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 167ms linear; }
 .cur span { position: relative; top: 1px; }

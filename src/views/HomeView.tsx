@@ -7,6 +7,7 @@ import { AutoVideo } from '@/components/AutoVideo';
 import { ArrowUpRight, Play, VideoToggle } from '@/components/Icons';
 import { ShowreelPlayer } from '@/components/ShowreelPlayer';
 import { media } from '@/lib/media';
+import { initGsap, ScrollTrigger, SplitText } from '@/lib/motion';
 import { Link } from '@/lib/router';
 import { projectPath } from '@/lib/routes';
 import s from './Home.module.css';
@@ -23,28 +24,34 @@ export function HomeView() {
   const pillRef = useRef<HTMLSpanElement>(null);
   const [morph, setMorph] = useState(false);
 
-  // Vidéo plein écran qui se réduit en bandeau (Koto) et panneau Sélection lié au défilement.
-  // --p : 0 plein écran → 1 bandeau. Le panneau Sélection n'a plus de fondu : son titre arrive aligné avec la première carte.
+  // Hero (code de référence fourni). Au chargement : la vidéo sort du noir (1,5 s) et le titre arrive à 0,5 s (CSS).
+  // Au scroll, sur exactement un écran, collé 1:1 : le titre s'efface sur les 20 % premiers, la vidéo se rogne
+  // en bandeau arrondi (marges 8 px) avec une parallaxe interne de -37,5 %, le paragraphe monte depuis 75 %
+  // de l'écran et, 0,4 avant la fin, ses lignes sortent de leur masque l'une après l'autre.
+  const introRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setMorph(true); }, []);
   useEffect(() => {
     if (!morph) return;
-    // La mise en page change (hauteur du bloc vidéo) : les déclencheurs d'apparition se recalculent.
-    window.dispatchEvent(new Event('resize'));
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const w = wrap.current;
-      if (w) {
-        const d = w.offsetHeight - innerHeight;
-        const p = d > 0 ? Math.min(1, Math.max(0, -w.getBoundingClientRect().top / d)) : 1;
-        w.style.setProperty('--p', p.toFixed(4));
-      }
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    addEventListener('scroll', on, { passive: true });
-    addEventListener('resize', on);
-    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); };
+    const gsap = initGsap();
+    let split: SplitText | undefined;
+    let tl: gsap.core.Timeline | undefined;
+    let dead = false;
+    document.fonts.ready.then(() => {
+      const w = wrap.current, p = introRef.current;
+      if (dead || !w || !p) return;
+      split = SplitText.create(p, { type: 'lines', mask: 'lines', linesClass: 'rv-line' });
+      gsap.set(split.lines, { yPercent: 100 });
+      tl = gsap.timeline({ scrollTrigger: { trigger: w, start: 'top top', end: () => `+=${innerHeight}`, scrub: true, invalidateOnRefresh: true } });
+      tl.fromTo(w, { '--p': 0 }, { '--p': 1, duration: 1, ease: 'none' }, 0);
+      tl.fromTo(p, { y: () => innerHeight * 0.75 }, { y: 0, duration: 1, ease: 'none' }, 0);
+      tl.to(split.lines, { yPercent: 0, stagger: 0.067, duration: 0.2, ease: 'kline' }, 0.6);
+      ScrollTrigger.refresh();
+    });
+    // Le texte peut dépasser un écran (tablette à l'horizontale) : la section s'allonge d'autant, sans chevauchement.
+    const intro = wrap.current?.querySelector<HTMLElement>('[data-intro]');
+    const ro = new ResizeObserver(() => { if (intro && wrap.current) wrap.current.style.setProperty('--intro-h', `${intro.scrollHeight}px`); });
+    if (intro) ro.observe(intro);
+    return () => { ro.disconnect(); dead = true; tl?.scrollTrigger?.kill(); tl?.kill(); split?.revert(); wrap.current?.style.removeProperty('--p'); };
   }, [morph]);
 
   // Pastille « Lire » qui suit le curseur sur la vidéo (desktop).
@@ -87,6 +94,7 @@ export function HomeView() {
     <>
       <section aria-label="Présentation" data-morph={morph}>
         <div ref={wrap} className={s.heroWrap}>
+        <div className={s.stage}>
         <div className={s.hero}>
           <AutoVideo className={s.heroVideo} src={media(home.showreel.id)} paused={paused} />
           <button type="button" className={s.pz} aria-label="Lire la bande démo" tabIndex={-1} onClick={() => setPlayer(true)} onMouseMove={pillMove} onMouseLeave={pillHide} />
@@ -97,15 +105,17 @@ export function HomeView() {
             <VideoToggle paused={paused} />
           </button>
         </div>
-        </div>
-        <div className={s.intro}>
-          <AutoVideo className={s.introVideo} src={media(home.showreel.id)} paused={paused} />
+        {/* Texte sous la vidéo : une boîte invisible donne la hauteur finale du bandeau. */}
+        <div className={s.intro} data-intro>
+          {morph ? <div className={s.introRef} aria-hidden="true" /> : <AutoVideo className={s.introVideo} src={media(home.showreel.id)} paused={paused} />}
           <div className={s.introGrid}>
-            <p className={`${s.introText} t-sec`}>
+            <p ref={introRef} className={`${s.introText} t-sec`} data-reveal="off">
               {home.intro.lead}
               <span className="c-2">{home.intro.rest}</span>
             </p>
           </div>
+        </div>
+        </div>
         </div>
       </section>
 
