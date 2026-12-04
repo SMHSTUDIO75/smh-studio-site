@@ -182,24 +182,24 @@ export function ProjectView({ slug }: { slug: string }) {
     <article className={s.page} data-project={slug} data-reveal-skip>
       <div ref={topRef} className={s.top}>
         <aside className={s.aside} aria-label="Sommaire du projet">
-          <div className={s.asideHead}>
+          <div className={s.asideHead} data-fx="title">
             <div><h1 className="t-title">{p.name}</h1><p className="t-title c-2">{p.summary}</p></div>
             {meta}
           </div>
-          <nav aria-label="Chapitres" className={s.nav}>
+          <nav aria-label="Chapitres" className={s.nav} data-fx="nav">
             {page.chapters.map((c, k) => (
               <a key={c.id} href={`#${c.id}`} className="t-body" aria-current={k === active ? 'true' : undefined} onClick={(e) => { e.preventDefault(); goTo(c.id); }}>
                 <span className={s.navDot} aria-hidden="true" />{c.label}
               </a>
             ))}
           </nav>
-          <div className={s.credits}>
+          <div className={s.credits} data-fx="credits">
             <h2 className="t-small">Crédits</h2>
             <p className="t-small c-2">{page.credits}</p>
           </div>
         </aside>
 
-        <div ref={mainRef} className={s.main}>
+        <div ref={mainRef} className={s.main} data-fx="content">
           <div className={s.cover} data-cover>
             <picture>
               {p.coverMobile && <source media="(max-width: 833px)" srcSet={media(p.coverMobile.id)} />}

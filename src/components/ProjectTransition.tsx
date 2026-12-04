@@ -39,6 +39,16 @@ async function pageReady(slug: string) {
 export function ProjectTransition() {
   const { route } = useNav();
 
+  // Dernier lien cliqué : une carte marquée data-fly (accueil) ouvre le projet en faisant voler son média.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a');
+      last = a ? { el: a, t: performance.now() } : null;
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
   useEffect(() => {
     let busy = false;
     setNavigationInterceptor((href, go) => {
@@ -47,13 +57,17 @@ export function ProjectTransition() {
       if (busy) return;
       if (to.key !== 'project' || !to.slug || reducedMotion() || to.path === route.path) return go();
       busy = true;
-      run(to.slug, go).finally(() => { busy = false; });
+      const src = last && performance.now() - last.t < 600 && last.el.hasAttribute('data-fly') ? last.el.querySelector('img') : null;
+      last = null;
+      (src ? fly(to.slug, src, go) : run(to.slug, go)).finally(() => { busy = false; });
     });
     return () => setNavigationInterceptor(null);
   }, [route.path]);
 
   return null;
 }
+
+let last: { el: HTMLAnchorElement; t: number } | null = null;
 
 const COVER = { duration: 950, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' };
 const ENTER = { duration: 850, easing: 'cubic-bezier(0.5, 0, 0.45, 1)' };
@@ -118,6 +132,12 @@ async function run(slug: string, go: () => void) {
 // le média, puis son sommaire apparaît en fondu.
 const IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
+/** Même cadrage que la couverture d'arrivée : en mobile, une couverture paysage sans version portrait est contenue. */
+function fitLikeCover(img: HTMLImageElement, slug: string) {
+  const p = projectBySlug(slug);
+  if (p && innerWidth < 834 && !p.coverMobile && p.cover.portraitFit === 'contain') img.style.objectFit = 'contain';
+}
+
 function coverRect() {
   const w = innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   if (w >= 1194) {
@@ -148,6 +168,7 @@ export async function heroToProject(opts: { card: HTMLElement; media: HTMLElemen
   Object.assign(el.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, borderRadius: `${to.radius}px`, background: opts.bg ?? '#202020' });
   const img = document.createElement('img');
   img.src = opts.src; img.alt = '';
+  fitLikeCover(img, opts.slug);
   el.appendChild(img);
   document.body.appendChild(el);
   media.style.opacity = '0';
@@ -165,6 +186,51 @@ export async function heroToProject(opts: { card: HTMLElement; media: HTMLElemen
   const aside = article?.querySelector<HTMLElement>('aside');
   aside?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'linear' });
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  el.remove();
+  delete root.dataset.ptx;
+  ScrollTrigger.refresh();
+}
+
+// Ouverture depuis une carte de l'accueil (code de référence « featured to project » fourni) :
+// le média de la carte est cloné dans une couche fixe et s'étire jusqu'à la place exacte de la couverture
+// du projet (1 s, cubic-bezier(0.65, 0, 0.35, 1)) pendant que la page s'efface (0,25 s). La page projet
+// apparaît alors dessous : contenu et sommaire en fondu (0,667 s, décalages de 0,033 et 0,067 s) ;
+// le clone disparaît 1 s plus tard en 0,167 s (image, pas de vidéo ici).
+// Tablette : pas de sommaire, couverture à 82 px du haut. Mobile : couverture 4:5 plein écran, sans arrondi.
+async function fly(slug: string, from: HTMLImageElement, go: () => void) {
+  const root = document.documentElement;
+  root.dataset.ptx = 'fly';
+  const a = from.getBoundingClientRect();
+  const b = coverRect();
+  const radius = parseFloat(getComputedStyle(from).borderRadius) || parseFloat(getComputedStyle(from.closest('a') ?? from).borderRadius) || 4;
+  const el = document.createElement('div');
+  el.className = s.hero;
+  el.setAttribute('aria-hidden', 'true');
+  Object.assign(el.style, { left: '0px', top: '0px', width: `${b.width}px`, height: `${b.height}px`, transform: `translate3d(${b.left}px, ${b.top}px, 0)`, borderRadius: `${b.radius}px`, background: from.style.background || '#202020' });
+  const img = document.createElement('img');
+  img.src = from.currentSrc || from.src; img.alt = '';
+  fitLikeCover(img, slug);
+  el.appendChild(img);
+  document.body.appendChild(el);
+  from.style.opacity = '0';
+  const main = document.getElementById('contenu');
+  const out = main?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: 'linear', fill: 'forwards' });
+  await el.animate([
+    { width: `${a.width}px`, height: `${a.height}px`, transform: `translate3d(${a.left}px, ${a.top}px, 0)`, borderRadius: `${radius}px` },
+    { width: `${b.width}px`, height: `${b.height}px`, transform: `translate3d(${b.left}px, ${b.top}px, 0)`, borderRadius: `${b.radius}px` },
+  ], { duration: 1000, easing: IN_OUT }).finished;
+
+  go();
+  const article = await pageReady(slug);
+  window.scrollTo(0, 0);
+  const fade = (sel: string, delay: number) => article?.querySelectorAll<HTMLElement>(sel).forEach((n) =>
+    n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 667, delay, easing: 'linear', fill: 'backwards' }));
+  fade('[data-fx=content]', 0);
+  fade('[data-fx=title]', 0);
+  fade('[data-fx=nav]', 33);
+  fade('[data-fx=credits]', 67);
+  out?.cancel();
+  await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 167, delay: 1000, easing: 'linear', fill: 'forwards' }).finished;
   el.remove();
   delete root.dataset.ptx;
   ScrollTrigger.refresh();
