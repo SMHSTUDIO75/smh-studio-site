@@ -65,6 +65,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Lien entre crochets « [ Tout voir ] ». */
 .bracket { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--c-text-secondary); }
+/* Survol des liens entre crochets (mouse-interactions.html) : les crochets s'écartent de 4 px en 333 ms, le texte passe au blanc en 167 ms. */
+.brk, .brk .bracket { transition: color 167ms linear; }
+.brk span[aria-hidden='true'] { display: inline-block; transition: transform 333ms linear; }
+@media (hover: hover) {
+  .brk:hover, .brk:hover .bracket { color: var(--c-white); }
+  .brk:hover span[aria-hidden='true']:first-child { transform: translateX(-4px); }
+  .brk:hover span[aria-hidden='true']:last-child { transform: translateX(4px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }

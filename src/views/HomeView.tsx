@@ -21,7 +21,6 @@ export function HomeView() {
   const cards = useRef<(HTMLLIElement | null)[]>([]);
   const wrap = useRef<HTMLDivElement>(null);
   const selRef = useRef<HTMLElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
   const [morph, setMorph] = useState(false);
 
   // Hero (code de référence fourni). Au chargement : la vidéo sort du noir (1,5 s) et le titre arrive à 0,5 s (CSS).
@@ -53,15 +52,6 @@ export function HomeView() {
     if (intro) ro.observe(intro);
     return () => { ro.disconnect(); dead = true; tl?.scrollTrigger?.kill(); tl?.kill(); split?.revert(); wrap.current?.style.removeProperty('--p'); };
   }, [morph]);
-
-  // Pastille « Lire » qui suit le curseur sur la vidéo (desktop).
-  const pillMove = (e: React.MouseEvent<HTMLElement>) => {
-    const el = pillRef.current; if (!el) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    el.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px) translate(-50%, -50%)`;
-    el.style.opacity = '1';
-  };
-  const pillHide = () => { if (pillRef.current) pillRef.current.style.opacity = '0'; };
 
   // Sélection (code de référence fourni) : une carte devient active quand elle passe au milieu de l'écran
   // (« top center » → « bottom center », en descendant comme en remontant). Le bloc de gauche apparaît
@@ -97,8 +87,7 @@ export function HomeView() {
         <div className={s.stage}>
         <div className={s.hero}>
           <AutoVideo className={s.heroVideo} src={media(home.showreel.id)} paused={paused} />
-          <button type="button" className={s.pz} aria-label="Lire la bande démo" tabIndex={-1} onClick={() => setPlayer(true)} onMouseMove={pillMove} onMouseLeave={pillHide} />
-          <span ref={pillRef} className={s.cur} aria-hidden="true"><Play /><span className="t-over">Lire</span></span>
+          <button type="button" className={s.pz} aria-label="Lire la bande démo" tabIndex={-1} onClick={() => setPlayer(true)} data-cursor="Lire" data-cursor-icon="play" />
           <button type="button" className={s.play} aria-label="Lire la bande démo" onClick={() => setPlayer(true)}><Play /></button>
           <h1 className={`${s.h1} t-display`}>{site.name}<span lang="en">{site.tagline}</span></h1>
           <button type="button" className={s.pause} aria-label={paused ? 'Relancer la vidéo' : 'Mettre la vidéo en pause'} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
@@ -123,7 +112,7 @@ export function HomeView() {
         <div className={s.selHeadM}>
           <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
           {/* Mobile et tablette : lien texte équivalent au bloc « Tous les projets », même transition. */}
-          <Link href="/work/" className={`${s.allM} t-over c-2`} data-cover><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></Link>
+          <Link href="/work/" className={`${s.allM} brk t-over c-2`} data-cover><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></Link>
         </div>
         <div ref={panelRef} className={s.panel} aria-hidden="true">
           {/* Nom qui roule : les projets passés attendent en haut, les suivants en bas, l'actif au centre. */}
@@ -149,7 +138,7 @@ export function HomeView() {
         <ul className={s.cards}>
           {selection.map((p, i) => (
             <li key={p.slug} ref={(el) => { cards.current[i] = el; }} data-i={i} className={s.card} data-dim={i !== active}>
-              <Link href={projectPath(p.slug)} aria-label={`Voir le projet ${p.name}`} data-fly>
+              <Link href={projectPath(p.slug)} aria-label={`Voir le projet ${p.name}`} data-fly data-cursor="Voir le projet">
                 <picture>
                   {p.coverMobile && <source media="(max-width: 833px)" srcSet={media(p.coverMobile.id)} />}
                   <img className={s.cardImg} src={media(p.cover.id)} alt={p.cover.alt} style={{ background: p.cover.bg }} loading={i ? 'lazy' : 'eager'} />
@@ -162,7 +151,7 @@ export function HomeView() {
               </Link>
             </li>
           ))}
-          <li><Link href="/work/" className={`${s.allCard} t-over`} aria-label="Voir tous les projets" data-cover><span className="bracket"><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></span></Link></li>
+          <li><Link href="/work/" className={`${s.allCard} brk t-over`} aria-label="Voir tous les projets" data-cover><span className="bracket"><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></span></Link></li>
         </ul>
       </section>
 
@@ -183,11 +172,11 @@ export function HomeView() {
               </Link>
             ),
           )}
-          <div className={s.svcAll}><Link href="/services/" className="bracket t-over"><span aria-hidden="true">[</span><span>{home.services.all}</span><span aria-hidden="true">]</span></Link></div>
+          <div className={s.svcAll}><Link href="/services/" className="bracket brk t-over"><span aria-hidden="true">[</span><span>{home.services.all}</span><span aria-hidden="true">]</span></Link></div>
         </div>
         <div className={s.svcBar}>
           <h2 className="t-over" aria-hidden="true"><span>{home.services.title}</span><span className="c-2">{home.services.subtitle}</span></h2>
-          <Link href="/services/" className="bracket t-over"><span aria-hidden="true">[</span><span>{home.services.all}</span><span aria-hidden="true">]</span></Link>
+          <Link href="/services/" className="bracket brk t-over"><span aria-hidden="true">[</span><span>{home.services.all}</span><span aria-hidden="true">]</span></Link>
         </div>
         <div className={s.svcCards}>
           {home.services.cards.map((c) => (

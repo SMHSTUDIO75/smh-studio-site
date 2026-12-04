@@ -33,12 +33,18 @@
      au survol elle revient à sa taille en ~170 ms, et repart en ~250 ms à la sortie.
      Propriété « scale » séparée pour ne pas entrer en conflit avec l'apparition GSAP (transform). */
   .media img { scale: 1.08; transition: scale var(--duration-250) var(--ease-quiet); }
-  .card:hover .media img, .card:focus-visible .media img { scale: 1; transition-duration: var(--duration-167); }
   .veil { position: absolute; inset: 0; z-index: 1; background: rgba(6, 6, 6, 0.7); opacity: 0; pointer-events: none; transition: opacity var(--duration-167) linear; }
   .cap { position: absolute; left: 0; bottom: 0; display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; padding-top: 0.5rem; opacity: 0; transition: opacity var(--duration-167) linear; font-size: 1rem; line-height: 1.25rem; }
   .cap span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .card:hover .media, .card:focus-visible .media { clip-path: inset(0 0 1.5rem 0 round 6px); }
-  .card:hover .cap, .card:focus-visible .cap { opacity: 1; transition-delay: var(--duration-167); }
+  /* Survol (mouse-interactions.html) : l'image raccourcit de 24 px en 167 ms linéaire, le titre apparaît après 167 ms. */
+  .card:focus-visible .media img { scale: 1; transition-duration: var(--duration-167); }
+  .card:focus-visible .media { clip-path: inset(0 0 1.5rem 0 round 6px); }
+  .card:focus-visible .cap { opacity: 1; transition-delay: var(--duration-167); }
+}
+@media (min-width: 1194px) and (hover: hover) {
+  .card:hover .media img { scale: 1; transition-duration: var(--duration-167); }
+  .card:hover .media { clip-path: inset(0 0 1.5rem 0 round 6px); }
+  .card:hover .cap { opacity: 1; transition-delay: var(--duration-167); }
   .grid:has(.card:hover) .card:not(:hover) .veil { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .media img { transition: none; } }

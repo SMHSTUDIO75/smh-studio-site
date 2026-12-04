@@ -24,10 +24,10 @@
   .title { padding: 0 0 0 0.75rem; }
   .toc { display: block; position: absolute; left: 0; bottom: 1.5rem; }
   .toc a { position: relative; display: block; width: 2.5rem; height: 0.75rem; }
-  .dash { position: absolute; top: 6px; left: 0.75rem; width: 0.5rem; height: 1px; background: var(--c-mid-grey); transition: width var(--duration-250) var(--ease-quiet), background-color var(--duration-250) linear; }
-  .toc a[aria-current='true'] .dash { width: 1rem; background: var(--c-white); }
+  .dash { position: absolute; top: 6px; left: 0.75rem; width: 0.5rem; height: 1px; background: var(--c-mid-grey); transition: width 167ms linear, background-color 167ms linear; }
+  .toc a[aria-current='true'] .dash, .toc a:focus-visible .dash { width: 1rem; background: var(--c-white); }
   .tip { position: absolute; top: -10px; left: 2.5rem; height: 2rem; padding: 0.5rem; white-space: nowrap; background: var(--c-bg-surface); opacity: 0; pointer-events: none; transition: opacity 0.2s; color: var(--c-white); }
-  .toc a:hover .tip, .toc a:focus-visible .tip { opacity: 1; }
+  .toc a:focus-visible .tip { opacity: 1; }
   .body { grid-column: 6 / span 11; padding: 28.75rem 0 6.9375rem; }
   .introTitle { margin-top: 0; }
   .intro { max-width: 43.1875rem; }
@@ -36,4 +36,9 @@
   .section { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); column-gap: 0.5rem; gap: 0 0.5rem; margin-top: 1.5rem; padding-bottom: 1.5rem; }
   .head { grid-column: 1 / span 4; }
   .text { grid-column: 5 / span 7; max-width: 35.75rem; margin-top: 1.5rem; }
+}
+/* Sommaire en tirets (mouse-interactions.html) : au survol, le tiret passe de 8 à 16 px et au blanc en 167 ms. */
+@media (min-width: 1194px) and (hover: hover) {
+  .toc a:hover .dash { width: 1rem; background: var(--c-white); }
+  .toc a:hover .tip { opacity: 1; }
 }

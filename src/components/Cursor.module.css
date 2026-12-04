@@ -1,0 +1,13 @@
+/* Curseur personnalisé (mouse-interactions.html) : pastille noire à 20 %, flou 24 px, rayon 2 px. */
+.cursor { display: none; }
+@media (min-width: 1194px) and (hover: hover) {
+  .cursor { position: fixed; top: 0; left: 0; z-index: 500; display: block; pointer-events: none; opacity: 0; transition: opacity 167ms linear; }
+  .cursor[data-on='true'] { opacity: 1; }
+  :global([data-cursor]), :global([data-cursor] *) { cursor: none !important; }
+}
+.pill { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 2px; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: var(--c-white); white-space: nowrap; }
+.pill[data-icon='play'] { flex-direction: row-reverse; }
+.pill span:first-child { position: relative; top: 1px; }
+.ico { display: flex; align-items: center; justify-content: center; width: 10px; height: 10px; }
+.ico svg { width: 10px; height: 10px; }
+@media (prefers-reduced-motion: reduce) { .cursor { transition: none; } }

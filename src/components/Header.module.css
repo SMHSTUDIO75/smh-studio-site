@@ -84,12 +84,12 @@
 .roll span { display: block; height: 1.25rem; font-size: 1rem; line-height: 1.25rem; font-weight: 350; white-space: nowrap; }
 .r1 { transition: transform 317ms var(--eq) 83ms; }
 .r2 { position: absolute; top: 0; left: 0; color: var(--c-white); transform: translateY(1.25rem); transition: transform 83ms cubic-bezier(1, 0, 1, 1); }
-.ml:hover .pill, .ml:focus-visible .pill { clip-path: inset(0 0 round 4px); transition: clip-path 333ms var(--eq); }
-.ml:hover .fill, .ml:focus-visible .fill { opacity: 1; transition: opacity 167ms linear; }
+.ml:focus-visible .pill { clip-path: inset(0 0 round 4px); transition: clip-path 333ms var(--eq); }
+.ml:focus-visible .fill { opacity: 1; transition: opacity 167ms linear; }
 /* Page en cours (vidéo Koto) : pas de fond gris, seulement un point à droite ; le fond n'apparaît qu'au survol. */
 .cur { position: absolute; top: 50%; right: 0.75rem; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--c-white); }
-.ml:hover .r1, .ml:focus-visible .r1 { transform: translateY(-1.25rem); transition: transform 133ms cubic-bezier(.75, 0, .85, 1); }
-.ml:hover .r2, .ml:focus-visible .r2 { transform: translateY(0); transition: transform 133ms cubic-bezier(0, 0, 0, 1) 133ms; }
+.ml:focus-visible .r1 { transform: translateY(-1.25rem); transition: transform 133ms cubic-bezier(.75, 0, .85, 1); }
+.ml:focus-visible .r2 { transform: translateY(0); transition: transform 133ms cubic-bezier(0, 0, 0, 1) 133ms; }
 .ml:focus-visible { outline: none; }
 .soc { padding: 0.5rem 0.125rem 0.5rem 0.375rem; border-top: 1px solid var(--c-bg-hover); }
 .socIn { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem; }
@@ -113,20 +113,28 @@
 .wb { display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 0.5rem; color: var(--c-white); cursor: pointer; }
 .wb:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; border-radius: var(--radius-sm); }
 .clock { padding-left: 0.5rem; position: relative; top: 1px; color: var(--c-text-nav); transition: color 167ms linear; }
-.w:hover .clock { color: var(--c-white); }
 .ico { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; }
 .ico svg { opacity: .7; transition: opacity 167ms linear; }
-.w:hover .ico svg { opacity: 1; }
 .ico :global(circle) { transition: transform 167ms linear; }
-.w:hover .ico :global(.c1) { transform: translate(-1.9px, -1.9px); }
-.w:hover .ico :global(.c2) { transform: translate(1.9px, -1.9px); }
-.w:hover .ico :global(.c3) { transform: translate(-1.9px, 1.9px); }
-.w:hover .ico :global(.c4) { transform: translate(1.9px, 1.9px); }
 .wbg { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 60; width: 8.25rem; height: 2.5rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .05); -webkit-backdrop-filter: blur(1.25rem); backdrop-filter: blur(1.25rem); opacity: 0; pointer-events: none; transition: opacity 167ms linear; }
-.w:hover + .wbg { opacity: 1; }
 .header[data-w='true'] .clock { display: none; }
 .header[data-w='true'] .wbg { width: 2.5rem; background: rgba(255, 255, 255, .1); opacity: 1; }
 .header[data-w='true'] .ico svg { opacity: 1; }
+
+/* Survols réservés aux pointeurs qui survolent (mouse-interactions.html). */
+@media (hover: hover) {
+  .ml:hover .pill { clip-path: inset(0 0 round 4px); transition: clip-path 333ms var(--eq); }
+  .ml:hover .fill { opacity: 1; transition: opacity 167ms linear; }
+  .ml:hover .r1 { transform: translateY(-1.25rem); transition: transform 133ms cubic-bezier(.75, 0, .85, 1); }
+  .ml:hover .r2 { transform: translateY(0); transition: transform 133ms cubic-bezier(0, 0, 0, 1) 133ms; }
+  .w:hover .clock { color: var(--c-white); }
+  .w:hover .ico svg { opacity: 1; }
+  .w:hover .ico :global(.c1) { transform: translate(-1.9px, -1.9px); }
+  .w:hover .ico :global(.c2) { transform: translate(1.9px, -1.9px); }
+  .w:hover .ico :global(.c3) { transform: translate(-1.9px, 1.9px); }
+  .w:hover .ico :global(.c4) { transform: translate(1.9px, 1.9px); }
+  .w:hover + .wbg { opacity: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .header *, .header *::before { transition-duration: 0ms !important; transition-delay: 0ms !important; }

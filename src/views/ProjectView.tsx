@@ -247,7 +247,7 @@ export function ProjectView({ slug }: { slug: string }) {
           <div className={s.nextIn}>
             <div className={s.nextHead} data-fade>
               <h2 id="h-next" className="t-over c-2">{nextSection.label}</h2>
-              <Link href="/work/" className={`${s.all} ${s.allM} t-over`}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
+              <Link href="/work/" className={`${s.all} ${s.allM} brk t-over`}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
               <p className={s.nextName}>
                 <Link href={projectPath(next.slug)} onClick={openNext}><span>{next.name}</span><span className="c-2">{next.summary}</span></Link>
               </p>
@@ -259,10 +259,10 @@ export function ProjectView({ slug }: { slug: string }) {
               </div>
               <div className={s.nextCard}>
                 <div className={`${s.nextCardHead} t-over c-2`} data-fade>
-                  <Link href="/work/" className={s.all}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
+                  <Link href="/work/" className={`${s.all} brk`}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
                   <p>({projects.length})</p>
                 </div>
-                <Link href={projectPath(next.slug)} className={s.nextImg} data-card tabIndex={-1} aria-hidden="true" onClick={openNext}>
+                <Link href={projectPath(next.slug)} className={s.nextImg} data-card data-cursor="Voir le projet" tabIndex={-1} aria-hidden="true" onClick={openNext}>
                   {(near ? nextImgs : nextImgs.slice(0, 1)).map((im, k) => (
                     <img
                       key={im.id} src={media(im.id)} alt="" loading={near || k === 0 ? 'eager' : 'lazy'} decoding="async"
