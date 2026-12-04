@@ -17,7 +17,7 @@ export function ProfilView() {
         <div className={s.goto}>
           <p className="t-over c-2">{p.goTo}</p>
           <nav aria-label="Sections"><ul>{p.anchors.map((a) => (
-            <li key={a.id}><a href={`#${a.id}`} className="t-over u-link" onClick={(e) => { e.preventDefault(); scrollToId(a.id); }}>{a.label}</a></li>
+            <li key={a.id}><a href={`#${a.id}`} className="t-over" onClick={(e) => { e.preventDefault(); scrollToId(a.id); }}>{a.label}</a></li>
           ))}</ul></nav>
         </div>
       </section>
