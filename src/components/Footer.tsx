@@ -12,7 +12,7 @@ export function StudioCard({ className }: { className?: string }) {
   return (
     <div className={`${s.cardBase} ${className ?? ''}`} data-reveal="pop">
       <img src={media(site.footerImage.id)} alt={site.footerImage.alt} loading="lazy" decoding="async" />
-      <div className={s.cardIn}>
+      <div className={s.cardIn} data-reveal-text>
         <div className={s.cardText}>
           <span className="t-over c-meta">Dites bonjour</span>
           <a href={`mailto:${site.email}`} className="t-over">{site.email}</a>
