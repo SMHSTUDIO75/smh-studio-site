@@ -119,7 +119,7 @@ export function ServicesView() {
         </div>
       </section>
 
-      <section aria-labelledby="h-s-contact" className={s.contact}>
+      <section aria-labelledby="h-s-contact" className={s.contact} data-reveal-skip>
         <div className={s.kicker}><h2 id="h-s-contact" className="t-over">{sv.contact.kicker[0]}</h2><p className="t-over c-2">{sv.contact.kicker[1]}</p></div>
         <div>
           <p className="t-sec">{sv.contact.text}</p>

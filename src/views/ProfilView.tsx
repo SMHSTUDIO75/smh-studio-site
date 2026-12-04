@@ -61,7 +61,7 @@ export function ProfilView() {
         </ul>
       </section>
 
-      <section aria-labelledby="h-contact" className={s.contact}>
+      <section aria-labelledby="h-contact" className={s.contact} data-reveal-skip>
         <div className={s.kicker}><h2 id="h-contact" className="t-over">{p.contact.kicker[0]}</h2><p className="t-over c-2">{p.contact.kicker[1]}</p></div>
         <div>
           <p className="t-sec">{p.contact.text}</p>
