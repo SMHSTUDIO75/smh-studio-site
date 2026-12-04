@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { nextProject, projectBySlug, projects } from '@/content/projects';
 import { nextSection, projectPages, type Block, type Img } from '@/content/projectPages';
 import { ArrowUpRight, Plus } from '@/components/Icons';
 import { media } from '@/lib/media';
 import { reducedMotion } from '@/lib/motion';
-import { Link } from '@/lib/router';
+import { Link, useNav } from '@/lib/router';
+import { heroToProject } from '@/components/ProjectTransition';
 import { projectPath } from '@/lib/routes';
 import { scrollToId as goTo } from '@/lib/scroll';
 import s from './Project.module.css';
@@ -38,10 +39,13 @@ export function ProjectView({ slug }: { slug: string }) {
   const chapters = useRef<(HTMLElement | null)[]>([]);
   const nextRef = useRef<HTMLElement | null>(null);
   const topRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLDivElement | null>(null);
+  const { navigate } = useNav();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [near, setNear] = useState(false);
   const [done, setDone] = useState(false);
   const [shot, setShot] = useState(0);
+  const [leaving, setLeaving] = useState(false);
   const [intro, ...rest] = page.chapters;
   // Carte « à suivre » : la couverture puis les images du projet suivant, en coupes franches (Koto).
   const nextImgs = [next.cover, ...projectPages[next.slug].chapters.flatMap((c) => c.blocks.flatMap((b) => (b.kind === 'full' ? [b.img] : b.imgs)))].slice(0, 6);
@@ -76,52 +80,86 @@ export function ProjectView({ slug }: { slug: string }) {
   }, [slug]);
   useEffect(() => { if (!bar) setToc(false); }, [bar]);
 
-  // Fin de projet (relevé Koto) : quand la dernière page est atteinte, le contenu se fige, glisse vers la
-  // gauche et s'assombrit au fil du scroll ; la carte du projet suivant grandit depuis le coin bas droit ;
-  // en fin de course, titres et liens apparaissent en fondu (0,3 s).
+  // Fin de projet, d'après le code de référence fourni (GSAP ScrollTrigger, scrub 1:1) :
+  // - desktop : quand le bas du projet touche le bas de l'écran, le projet se fige (sticky, équivalent du pin)
+  //   et, sur une largeur d'écran de scroll, glisse d'un écran vers la gauche (linéaire) en passant à 0,2
+  //   d'opacité ; il découvre la scène « à suivre », placée dessous. La carte s'ouvre depuis le coin bas droit
+  //   (clip-path inset 89 % → 0), son média grandit de 0,5 à 1 ; le bloc contact arrive de la droite ;
+  //   les textes apparaissent sur les 30 % finaux.
+  // - sous 1194 px : pas d'effet horizontal, le projet passe simplement à 0,2 d'opacité pendant que la
+  //   section arrive (du moment où son haut atteint le milieu de l'écran jusqu'à la fin de la page).
   useEffect(() => {
-    const top = topRef.current, stage = stageRef.current, run = nextRef.current;
-    if (!top || !stage || !run) return;
+    const top = topRef.current, stage = stageRef.current, run = nextRef.current, main = mainRef.current;
+    if (!top || !stage || !run || !main) return;
     const card = stage.querySelector<HTMLElement>('[data-card]');
+    const contact = stage.querySelector<HTMLElement>('[data-contact]');
+    const fades = Array.from(stage.querySelectorAll<HTMLElement>('[data-fade]'));
+    const mq = matchMedia('(min-width: 1194px)');
     const reduce = reducedMotion();
     const fit = () => top.style.setProperty('--top-h', `${top.offsetHeight}px`);
     const ro = new ResizeObserver(fit);
     ro.observe(top);
-    // Progression lissée (comme un scrub GSAP) : la cible suit le scroll, l'affichage la rejoint en douceur,
-    // ce qui gomme les crans de molette. Transform et opacity seulement, couches GPU pendant la séquence.
-    let raf = 0, cur = 0, target = 0;
-    const read = () => {
-      const vh = innerHeight;
-      return Math.min(1, Math.max(0, (vh - run.getBoundingClientRect().top) / run.offsetHeight));
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const reset = () => {
+      [top, main, stage, card, contact, ...fades].forEach((el) => el?.removeAttribute('style'));
+      fit();
     };
-    const apply = (p: number) => {
-      const q = reduce ? (p > 0.5 ? 1 : 0) : p;
-      const on = q > 0.0005;
-      top.style.transform = on ? `translate3d(${-50 * q}vw,0,0)` : '';
-      top.style.opacity = on ? String(1 - 0.7 * q) : '';
-      top.style.willChange = on ? 'transform, opacity' : '';
-      stage.style.setProperty('--p', on ? q.toFixed(4) : '0');
-      stage.dataset.on = String(on);
-      if (card) card.style.setProperty('--p', on ? q.toFixed(4) : '0');
-      setNear(on);
-      setDone(q > 0.9);
-    };
-    const tick = () => {
+    let raf = 0;
+    const paint = () => {
       raf = 0;
-      target = read();
-      cur += (target - cur) * (reduce ? 1 : 0.12);
-      if (Math.abs(target - cur) < 0.0005) cur = target;
-      apply(cur);
-      if (cur !== target) raf = requestAnimationFrame(tick);
+      const vh = innerHeight, r = run.getBoundingClientRect();
+      if (mq.matches) {
+        const p = clamp((vh - r.top) / run.offsetHeight);
+        const on = p > 0;
+        const x = reduce ? 0 : -p * innerWidth;
+        top.style.transform = on && x ? `translate3d(${x}px,0,0)` : '';
+        top.style.willChange = on ? 'transform' : '';
+        main.style.opacity = on ? String(1 - 0.8 * p) : '';
+        stage.style.opacity = on ? '1' : '0';
+        stage.dataset.on = String(on);
+        card?.style.setProperty('--p', reduce ? '1' : p.toFixed(4));
+        if (contact) contact.style.transform = reduce ? '' : `translate3d(${(1 - p) * innerWidth}px,0,0)`;
+        const t = reduce ? (p > 0 ? 1 : 0) : clamp((p - 0.7) / 0.3);
+        fades.forEach((el) => { el.style.opacity = String(t); });
+        setNear(on);
+        setDone(t > 0.5);
+      } else {
+        const span = run.offsetHeight - vh / 2;
+        const p = span > 0 ? clamp((vh / 2 - r.top) / span) : r.top < vh / 2 ? 1 : 0;
+        main.style.opacity = p > 0 ? String(1 - 0.8 * p) : '';
+        setNear(r.top < vh);
+        setDone(true);
+      }
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    fit(); cur = target = read(); apply(cur);
+    const on = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const change = () => { reset(); paint(); };
+    fit(); paint();
     addEventListener('scroll', on, { passive: true });
     addEventListener('resize', on);
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); removeEventListener('scroll', on); removeEventListener('resize', on); top.style.transform = ''; top.style.opacity = ''; top.style.willChange = ''; };
+    mq.addEventListener('change', change);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); removeEventListener('scroll', on); removeEventListener('resize', on); mq.removeEventListener('change', change); reset(); };
   }, [slug]);
+
+  // Clic sur la carte ou sur le nom du projet suivant : pression, puis le média devient la couverture suivante.
+  const openNext = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const card = stageRef.current?.querySelector<HTMLElement>('[data-card]');
+    const shown = card?.querySelector<HTMLElement>('img');
+    if (!card || !shown) return;
+    e.preventDefault();
+    // La carte s'arrête sur la couverture du projet suivant : c'est elle qui s'agrandit.
+    setLeaving(true);
+    setShot(0);
+    const cov = innerWidth < 834 && next.coverMobile ? next.coverMobile : next.cover;
+    void heroToProject({
+      card, media: shown, slug: next.slug, src: media(cov.id), bg: next.cover.bg,
+      fade: [topRef.current, stageRef.current].filter((el): el is HTMLDivElement => !!el),
+      navigate: () => navigate(projectPath(next.slug)),
+    });
+  };
+
   useEffect(() => {
-    if (!near || reducedMotion()) return;
+    if (!near || leaving || reducedMotion()) return;
     // N'avance que vers une image déjà chargée : pas de carte vide pendant un chargement.
     const t = window.setInterval(() => setShot((v) => {
       const imgs = stageRef.current?.querySelectorAll<HTMLImageElement>('[data-card] img');
@@ -133,7 +171,7 @@ export function ProjectView({ slug }: { slug: string }) {
       return v;
     }), 600);
     return () => window.clearInterval(t);
-  }, [near, nextImgs.length]);
+  }, [near, leaving, nextImgs.length]);
 
   const C = 2 * Math.PI * 11;
   const meta = (
@@ -161,7 +199,7 @@ export function ProjectView({ slug }: { slug: string }) {
           </div>
         </aside>
 
-        <div className={s.main}>
+        <div ref={mainRef} className={s.main}>
           <div className={s.cover} data-cover>
             <picture>
               {p.coverMobile && <source media="(max-width: 833px)" srcSet={media(p.coverMobile.id)} />}
@@ -200,35 +238,34 @@ export function ProjectView({ slug }: { slug: string }) {
         </div>
       </div>
 
-      {/* Piste de fin : un écran de scroll pendant lequel la scène « à suivre » (fixe) prend le relais. */}
+      {/* À suivre. Desktop : piste d'une largeur d'écran, la scène fixe est découverte par le projet qui glisse. */}
       <section ref={nextRef} className={s.next} aria-labelledby="h-next">
         <div
           ref={stageRef} className={s.stage} data-done={done}
           onFocus={() => { if (!done) window.scrollTo({ top: document.documentElement.scrollHeight }); }}
         >
-          <div className={s.stageBg} aria-hidden="true" />
           <div className={s.nextIn}>
-            <div className={`${s.nextHead} ${s.fade}`}>
+            <div className={s.nextHead} data-fade>
               <h2 id="h-next" className="t-over c-2">{nextSection.label}</h2>
               <Link href="/work/" className={`${s.all} ${s.allM} t-over`}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
               <p className={s.nextName}>
-                <Link href={projectPath(next.slug)}><span>{next.name}</span><span className="c-2">{next.summary}</span></Link>
+                <Link href={projectPath(next.slug)} onClick={openNext}><span>{next.name}</span><span className="c-2">{next.summary}</span></Link>
               </p>
             </div>
             <div className={s.nextFoot}>
-              <div className={`${s.cta} ${s.fade}`}>
+              <div className={s.cta} data-contact data-fade>
                 <p className="t-small">{nextSection.contactTitle}<span className="c-2">{nextSection.contactText}</span></p>
                 <div><Link href="/contact/" className={s.ctaBtn}><span className="t-over">{nextSection.contactCta}</span><ArrowUpRight /></Link></div>
               </div>
               <div className={s.nextCard}>
-                <div className={`${s.nextCardHead} ${s.fade} t-over c-2`}>
+                <div className={`${s.nextCardHead} t-over c-2`} data-fade>
                   <Link href="/work/" className={s.all}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
                   <p>({projects.length})</p>
                 </div>
-                <Link href={projectPath(next.slug)} className={s.nextImg} data-card tabIndex={-1} aria-hidden="true">
+                <Link href={projectPath(next.slug)} className={s.nextImg} data-card tabIndex={-1} aria-hidden="true" onClick={openNext}>
                   {(near ? nextImgs : nextImgs.slice(0, 1)).map((im, k) => (
                     <img
-                      key={im.id} src={media(im.id)} alt="" loading={near ? 'eager' : 'lazy'} decoding="async"
+                      key={im.id} src={media(im.id)} alt="" loading={near || k === 0 ? 'eager' : 'lazy'} decoding="async"
                       data-on={k === (near ? shot : 0)} style={{ background: im.bg ?? '#202020', objectPosition: 'pos' in im ? im.pos : undefined }}
                       data-portrait-fit={k === 0 ? next.cover.portraitFit : undefined}
                     />

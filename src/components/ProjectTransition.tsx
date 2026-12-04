@@ -43,6 +43,7 @@ export function ProjectTransition() {
     let busy = false;
     setNavigationInterceptor((href, go) => {
       const to = resolve(href);
+      if (document.documentElement.dataset.ptx === 'hero') return go(); // carte « à suivre » : sa propre transition
       if (busy) return;
       if (to.key !== 'project' || !to.slug || reducedMotion() || to.path === route.path) return go();
       busy = true;
@@ -109,4 +110,62 @@ async function run(slug: string, go: () => void) {
   delete root.dataset.ptx;
   ScrollTrigger.refresh();
   if (fade && aside) { await fade.finished; aside.style.opacity = ''; fade.cancel(); }
+}
+
+// Clic sur la carte « à suivre » (code de référence fourni) : effet de pression (0,95 en 0,167 s, puis retour
+// en 0,833 s), puis le média s'agrandit jusqu'à la place de la couverture du projet suivant (1 s,
+// cubic-bezier(0.65, 0, 0.35, 1)) pendant que la page s'efface (0,25 s). La page suivante s'affiche sous
+// le média, puis son sommaire apparaît en fondu.
+const IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+function coverRect() {
+  const w = innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  if (w >= 1194) {
+    const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--l-sidebar-open')) * rem || 20 * rem;
+    const left = rem + side + rem, width = w - left - rem;
+    return { left, top: rem, width, height: (width * 9) / 16, radius: 6 };
+  }
+  if (w >= 834) {
+    const left = 0.5 * rem, width = w - rem;
+    return { left, top: 5.125 * rem, width, height: (width * 9) / 16, radius: 6 };
+  }
+  return { left: 0, top: 0, width: w, height: (w * 5) / 4, radius: 0 };
+}
+
+export async function heroToProject(opts: { card: HTMLElement; media: HTMLElement; slug: string; src: string; bg?: string; fade: HTMLElement[]; navigate: () => void }) {
+  const root = document.documentElement;
+  if (reducedMotion() || root.dataset.ptx) { opts.navigate(); return; }
+  root.dataset.ptx = 'hero';
+  const { card, media } = opts;
+  card.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.95)' }], { duration: 167, easing: 'cubic-bezier(0.33, 0, 0, 1)' });
+  await card.animate([{ transform: 'scale(0.95)' }, { transform: 'scale(1)' }], { duration: 833, delay: 167, easing: IN_OUT }).finished;
+
+  const from = media.getBoundingClientRect();
+  const to = coverRect();
+  const el = document.createElement('div');
+  el.className = s.hero;
+  el.setAttribute('aria-hidden', 'true');
+  Object.assign(el.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, borderRadius: `${to.radius}px`, background: opts.bg ?? '#202020' });
+  const img = document.createElement('img');
+  img.src = opts.src; img.alt = '';
+  el.appendChild(img);
+  document.body.appendChild(el);
+  media.style.opacity = '0';
+  const sx = from.width / to.width, sy = from.height / to.height;
+  opts.fade.forEach((f) => f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 250, easing: 'linear', fill: 'forwards' }));
+  await el.animate([
+    { transform: `translate3d(${from.left - to.left}px, ${from.top - to.top}px, 0) scale(${sx}, ${sy})`, borderRadius: `${4 / Math.min(sx, sy)}px` },
+    { transform: 'translate3d(0, 0, 0) scale(1, 1)', borderRadius: `${to.radius}px` },
+  ], { duration: 1000, easing: IN_OUT, fill: 'forwards' }).finished;
+
+  // La page suivante s'affiche sous le média, qui disparaît une fois la vraie couverture peinte.
+  opts.navigate();
+  const article = await pageReady(opts.slug);
+  window.scrollTo(0, 0);
+  const aside = article?.querySelector<HTMLElement>('aside');
+  aside?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'linear' });
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  el.remove();
+  delete root.dataset.ptx;
+  ScrollTrigger.refresh();
 }
