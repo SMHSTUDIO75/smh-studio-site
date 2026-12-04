@@ -11,6 +11,7 @@ export function initGsap() {
   gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
   CustomEase.create('quiet', 'M0,0 C0.15,0 0.15,1 1,1');
   CustomEase.create('quietExit', 'M0,0 C0.85,0 0.85,1 1,1');
+  CustomEase.create('pop', 'M0,0 C0,0.34 0.08,0.99 1,1');
   ready = true;
   return gsap;
 }

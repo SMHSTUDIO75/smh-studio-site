@@ -47,21 +47,32 @@ export function Motion() {
               });
             });
           }
-          // Blocs en cascade (Koto, bloc contact de l'accueil) : chaque ligne apparaît en fondu, l'une après l'autre.
+          // Lignes du bloc contact (code de référence fourni) : elles sortent de l'ombre l'une après l'autre,
+          // liées au scroll dans les deux sens, de « moitié du bloc entrée » à « 108 px après son bas ».
           document.querySelectorAll<HTMLElement>('[data-reveal=stagger]').forEach((list) => {
-            gsap.from(Array.from(list.children), {
-              opacity: 0, duration: 0.6, ease: 'none', stagger: 0.15, clearProps: 'opacity',
-              scrollTrigger: { trigger: list, start: 'top 80%', toggleActions: REPLAY },
+            gsap.fromTo(Array.from(list.children), { opacity: 0 }, {
+              opacity: 1, duration: 0.8, ease: 'power1.out', stagger: 0.15,
+              scrollTrigger: { trigger: list, start: 'bottom-=50% bottom', end: 'bottom+=108px bottom', scrub: true },
             });
           });
-          // Petite carte image (pied de page), relevé image par image sur Koto : elle grandit depuis
-          // son coin bas gauche, sans fondu, avec un départ rapide qui ralentit (~0,6 s) ; son texte
-          // (« Dites bonjour », email) apparaît ensuite en fondu.
+          // Carte studio (code de référence fourni) : jouée une seule fois en arrivant tout en bas de la page ;
+          // elle grandit depuis son coin bas gauche (0,6 s), puis texte et bouton montent de 10 px en fondu à 0,5 s.
           document.querySelectorAll<HTMLElement>('[data-reveal=pop]').forEach((el) => {
-            const txt = el.querySelector('[data-reveal-text]');
-            const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 98%', toggleActions: REPLAY } });
-            tl.from(el, { scale: 0, transformOrigin: 'left bottom', duration: 0.6, ease: 'expo.out', clearProps: 'transform,scale,translate,rotate' });
-            if (txt) tl.from(txt, { opacity: 0, duration: 0.3, ease: 'none', clearProps: 'opacity' }, 0.45);
+            const txt = el.querySelectorAll('[data-reveal-text]');
+            gsap.set(el, { opacity: 0, pointerEvents: 'none' });
+            // Dans le pied de page : tout en bas de la page. Ailleurs (page Contact) : dès que la carte est visible.
+            const end = !!el.closest('footer');
+            ScrollTrigger.create({
+              ...(end ? { start: () => Math.max(0, ScrollTrigger.maxScroll(window) - 2) } : { trigger: el, start: 'top 98%' }),
+              once: true,
+              onEnter: () => {
+                const tl = gsap.timeline();
+                tl.set(el, { opacity: 1, pointerEvents: 'auto' });
+                tl.fromTo(el, { scale: 0 }, { scale: 1, transformOrigin: 'left bottom', duration: 0.6, ease: 'pop', clearProps: 'transform,scale,translate,rotate,opacity,pointerEvents' });
+                tl.fromTo(txt, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none', clearProps: 'opacity' }, 0.5);
+                tl.fromTo(txt, { y: 10 }, { y: 0, duration: 0.5, ease: 'pop', clearProps: 'transform,translate' }, 0.5);
+              },
+            });
           });
           document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((frame) => {
             const m = frame.querySelector('[data-parallax-media]');

@@ -174,7 +174,7 @@ export function HomeView() {
       </section>
 
       <section aria-labelledby="h-contact" className={s.contact}>
-        <h2 id="h-contact" className={`${s.contactTitle} t-sec`}>{home.contact.title}<span>{home.contact.subtitle}</span></h2>
+        <h2 id="h-contact" className={`${s.contactTitle} t-sec`} data-reveal="off">{home.contact.title}<span>{home.contact.subtitle}</span></h2>
         <div className={s.rows} data-reveal="stagger">
           {home.contact.rows.map((r) => (
             <div key={r.title} className={s.row}>

@@ -2,24 +2,32 @@
 import { legalNav, site } from '@/content/site';
 import { media } from '@/lib/media';
 import { Link, useNav } from '@/lib/router';
-import { CopyEmail } from './CopyEmail';
+import { useState } from 'react';
+import { Check, Copy } from './Icons';
 import { MiniCard } from './MiniCard';
 import { profil } from '@/content/profil';
 import s from './Footer.module.css';
 
-/** Carte studio : photo de Paris, « Dites bonjour », email à copier. */
+/** Carte studio (code de référence fourni) : toute la carte est un bouton qui copie l'email ;
+ *  « Dites bonjour » devient « Copié » pendant 2 s. Le presse-papiers peut être refusé (cadre de l'aperçu) : on l'indique. */
 export function StudioCard({ className }: { className?: string }) {
+  const [state, setState] = useState<'idle' | 'ok' | 'ko'>('idle');
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(site.email); setState('ok'); }
+    catch { setState('ko'); }
+    window.setTimeout(() => setState('idle'), 2000);
+  };
   return (
-    <div className={`${s.cardBase} ${className ?? ''}`} data-reveal="pop">
-      <img src={media(site.footerImage.id)} alt={site.footerImage.alt} loading="lazy" decoding="async" />
-      <div className={s.cardIn} data-reveal-text>
-        <div className={s.cardText}>
-          <span className="t-over c-meta">Dites bonjour</span>
-          <a href={`mailto:${site.email}`} className="t-over">{site.email}</a>
-        </div>
-        <CopyEmail className={s.copy} />
-      </div>
-    </div>
+    <button type="button" className={`${s.cardBase} ${className ?? ''}`} data-reveal="pop" onClick={copy} aria-label={`Copier l’email ${site.email}`}>
+      <img src={media(site.footerImage.id)} alt="" loading="lazy" decoding="async" />
+      <span className={s.cardIn}>
+        <span className={s.cardText} data-reveal-text>
+          <span className="t-over c-meta" aria-live="polite">{state === 'ok' ? 'Copié' : state === 'ko' ? 'Copie impossible' : 'Dites bonjour'}</span>
+          <span className="t-over">{site.email}</span>
+        </span>
+        <span className={s.copy} data-reveal-text aria-hidden="true">{state === 'ok' ? <Check /> : <Copy />}</span>
+      </span>
+    </button>
   );
 }
 
