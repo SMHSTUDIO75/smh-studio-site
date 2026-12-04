@@ -79,7 +79,7 @@ export function ContactView() {
 
   return (
     <div className={s.page}>
-      <div className={s.side} ref={side}>
+      <div className={s.side} ref={side} data-reveal-skip>
         <h1 className="t-sec">{c.title}</h1>
         <p className="t-sec c-2">{c.subtitle}</p>
       </div>
