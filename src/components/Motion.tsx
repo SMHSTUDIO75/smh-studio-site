@@ -8,9 +8,16 @@ import { useEffect } from 'react';
 import { useNav } from '@/lib/router';
 import { EASE, initGsap, motionLevel, reducedMotion, ScrollTrigger, SplitText } from '@/lib/motion';
 
-// Comme chez Koto : l'animation se rejoue quand on remonte au-dessus de l'élément puis qu'on redescend
-// (jouée en entrant par le bas, remise à zéro en ressortant par le bas).
-const REPLAY = 'play none none reset';
+/**
+ * Rejouer proprement (replay-animations.html) : l'animation joue à l'arrivée (onEnter) et n'est remise à zéro
+ * que lorsque l'élément est ressorti par le bas de l'écran en remontant (onLeaveBack sur « top bottom »).
+ * La remise à zéro n'est donc jamais visible. Les animations liées au scroll (scrub) n'en ont pas besoin.
+ */
+export function replayOnScroll(trigger: Element, { play, reset, start = 'bottom-=40px bottom' }: { play: () => void; reset: () => void; start?: string | (() => number) }) {
+  let shown = false;
+  ScrollTrigger.create({ trigger, start, onEnter: () => { if (!shown) { shown = true; play(); } } });
+  ScrollTrigger.create({ trigger, start: 'top bottom', onLeaveBack: () => { if (shown) { shown = false; reset(); } } });
+}
 
 const LINES = 'main .t-sec:not([data-reveal=off]), main [data-reveal=lines]';
 const MEDIA = 'main img:not([data-reveal=off]):not([aria-hidden=true] img)';
@@ -31,20 +38,15 @@ export function Motion() {
             if (el.closest('[data-reveal-skip]')) return;
             const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'rv-line' });
             splits.push(split);
-            gsap.from(split.lines, {
-              yPercent: 100, duration: 0.9, ease: EASE.quiet, stagger: 0.08,
-              scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: REPLAY },
-            });
+            const tw = gsap.from(split.lines, { yPercent: 100, duration: 0.9, ease: EASE.quiet, stagger: 0.08, paused: true });
+            replayOnScroll(el, { start: 'top 88%', play: () => tw.restart(), reset: () => tw.pause(0) });
           });
           if (enrichi) {
             document.querySelectorAll<HTMLImageElement>(MEDIA).forEach((img) => {
               if (img.closest('[data-reveal-skip], header, footer, [data-parallax]')) return;
-              gsap.from(img, {
-                opacity: 0, scale: 1.06, duration: 1.1, ease: EASE.quiet,
-                // GSAP écrit « scale: none » en ligne : on nettoie à la fin pour laisser les zooms CSS au survol (page Work).
-                clearProps: 'opacity,transform,scale,translate,rotate',
-                scrollTrigger: { trigger: img.parentElement ?? img, start: 'top 92%', toggleActions: REPLAY },
-              });
+              // GSAP écrit « scale: none » en ligne : on nettoie à la fin pour laisser les zooms CSS au survol (page Work).
+              const tw = gsap.from(img, { opacity: 0, scale: 1.06, duration: 1.1, ease: EASE.quiet, clearProps: 'opacity,transform,scale,translate,rotate', paused: true });
+              replayOnScroll(img.parentElement ?? img, { start: 'top 92%', play: () => tw.restart(), reset: () => tw.pause(0) });
             });
           }
           // Lignes du bloc contact (code de référence fourni) : elles sortent de l'ombre l'une après l'autre,
@@ -85,8 +87,7 @@ export function Motion() {
             };
             const hide = () => { if (!shown) return; shown = false; gsap.killTweensOf([el, ...Array.from(txt), ...(thumb ? [thumb] : [])]); gsap.set(el, { opacity: 0, pointerEvents: 'none' }); };
             if (el.closest('footer')) {
-              ScrollTrigger.create({ trigger: box, start: 'bottom-=40px bottom', onEnter: show });
-              ScrollTrigger.create({ trigger: box, start: 'top bottom', onLeaveBack: hide });
+              replayOnScroll(box, { play: () => { shown = false; show(); }, reset: hide });
             } else {
               ScrollTrigger.create({ trigger: el, start: 'top 98%', once: true, onEnter: show });
             }
