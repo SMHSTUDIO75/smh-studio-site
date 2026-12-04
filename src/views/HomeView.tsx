@@ -60,14 +60,23 @@ export function HomeView() {
   };
   const pillHide = () => { if (pillRef.current) pillRef.current.style.opacity = '0'; };
 
-  // Sélection desktop : le projet le plus proche du centre de l'écran devient actif (version socle de A6–A8).
+  // Sélection : le projet devient actif quand le haut de sa carte passe aux deux tiers de l'écran
+  // (relevé sur la vidéo Koto : le nom change quand la carte suivante entre dans le tiers bas).
+  const [prev, setPrev] = useState<number | null>(null);
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i)); }),
-      { rootMargin: '-50% 0px -50% 0px' },
-    );
-    cards.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const line = innerHeight * 0.66;
+      let i = 0;
+      cards.current.forEach((el, k) => { if (el && el.getBoundingClientRect().top <= line) i = k; });
+      setActive((a) => { if (a !== i) setPrev(a); return i; });
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    pick();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, []);
   const cur = selection[active];
 
@@ -100,10 +109,12 @@ export function HomeView() {
       <section ref={selRef} aria-labelledby="h-selection" className={s.sel} data-morph={morph}>
         <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
         <div className={s.panel} aria-hidden="true">
-          <p className={`${s.panelTitle} t-hero`}>{home.selection.title}<span className={s.panelName}><span key={cur.slug}>{cur.name}</span></span></p>
-          <p key={`t-${cur.slug}`} className={`${s.panelText} ${s.fade} t-body`}>{cur.intro ?? cur.summary}</p>
+          <p className={`${s.panelTitle} t-sec`}>{home.selection.title}<span className={s.panelName}>
+            {prev !== null && prev !== active && <span key={`o-${selection[prev].slug}-${active}`} data-out="true">{selection[prev].name}</span>}
+            <span key={cur.slug}>{cur.name}</span>
+          </span></p>
+          <p key={`t-${cur.slug}`} className={`${s.panelText} ${s.fade} t-small`}>{cur.intro ?? cur.summary}</p>
           <div key={`m-${cur.slug}`} className={`${s.panelMini} ${s.fade}`}>
-            {cur.thumb && <img src={media(cur.thumb.id)} alt="" style={{ background: cur.thumb.bg }} />}
             <div className={s.panelMeta}>
               <span className="t-small">{cur.summary}</span>
               <span className="t-over-s c-2">{[cur.year, cur.sector].filter(Boolean).join(', ')}</span>
@@ -167,7 +178,7 @@ export function HomeView() {
 
       <section aria-labelledby="h-contact" className={s.contact}>
         <h2 id="h-contact" className={`${s.contactTitle} t-sec`}>{home.contact.title}<span>{home.contact.subtitle}</span></h2>
-        <div className={s.rows}>
+        <div className={s.rows} data-reveal="stagger">
           {home.contact.rows.map((r) => (
             <div key={r.title} className={s.row}>
               <div className={s.rule} />

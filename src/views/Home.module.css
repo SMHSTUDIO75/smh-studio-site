@@ -13,7 +13,7 @@
   .play { display: none; }
   .h1 { left: 1.75rem; right: auto; bottom: 1.5rem; width: 37.5rem; }
   .introVideo { aspect-ratio: auto; height: 12.875rem; }
-  .introGrid { padding: 2.5rem 1rem 0; }
+  .introGrid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; padding: 2.5rem 1rem 0; }
   .introText { grid-column: 1 / span 8; padding: 0 0 0 0.75rem; }
 }
 
@@ -54,13 +54,14 @@
   .panel { display: block; grid-column: 1 / span 6; position: sticky; top: 0; height: 100vh; min-height: 40rem; }
   .panelTitle { position: absolute; top: 30%; left: 0.75rem; right: 0; margin: 0; }
   .panelName { display: block; overflow: hidden; color: var(--c-text-secondary); }
-  .panelName > span { display: block; animation: sel-name 333ms var(--ease-quiet) both; }
+  .panelName { display: grid; }
+  .panelName > span { grid-area: 1 / 1; display: block; animation: sel-name 333ms var(--ease-quiet) 133ms both; }
+  .panelName > span[data-out='true'] { animation: sel-name-out 133ms var(--ease-quiet-exit) both; }
   .fade { animation: sel-fade 167ms linear 333ms both; }
   .sel[data-morph='true'] .panel { opacity: var(--sp, 1); }
   .sel[data-morph='true'] .card { transition: opacity var(--duration-500) linear; }
   .panelText { position: absolute; bottom: 7rem; left: 0.75rem; width: 21.125rem; margin: 0; color: var(--c-text-secondary); }
   .panelMini { position: absolute; bottom: 1.5rem; left: 0.75rem; display: flex; align-items: center; gap: 1rem; }
-  .panelMini img { width: 2.5rem; height: 2.5rem; object-fit: cover; }
   .panelMeta { display: flex; flex-direction: column; gap: 0.375rem; }
   .cards { grid-column: 7 / span 10; gap: 0.75rem; margin: 0; }
   .card { transition: opacity var(--duration-500) linear; }
@@ -128,5 +129,6 @@
 }
 
 @keyframes sel-name { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sel-name-out { from { transform: none; } to { transform: translateY(-100%); } }
 @keyframes sel-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .panelName > span, .fade { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .panelName > span, .fade { animation: none; } .panelName > span[data-out='true'] { display: none; } }

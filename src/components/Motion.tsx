@@ -43,6 +43,21 @@ export function Motion() {
               });
             });
           }
+          // Blocs en cascade (Koto, bloc contact de l'accueil) : chaque ligne apparaît en fondu, l'une après l'autre.
+          document.querySelectorAll<HTMLElement>('[data-reveal=stagger]').forEach((list) => {
+            gsap.from(Array.from(list.children), {
+              opacity: 0, duration: 0.5, ease: 'none', stagger: 0.17, clearProps: 'opacity',
+              scrollTrigger: { trigger: list, start: 'top 80%', once: true },
+            });
+          });
+          // Petite carte image (pied de page) : elle grandit depuis son coin bas gauche en apparaissant.
+          document.querySelectorAll<HTMLElement>('[data-reveal=pop]').forEach((el) => {
+            gsap.from(el, {
+              opacity: 0, scale: 0.8, transformOrigin: 'left bottom', duration: 0.6, ease: EASE.quiet,
+              clearProps: 'opacity,transform,scale,translate,rotate',
+              scrollTrigger: { trigger: el, start: 'top 98%', once: true },
+            });
+          });
           document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((frame) => {
             const m = frame.querySelector('[data-parallax-media]');
             if (!m) return;
