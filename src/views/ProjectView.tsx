@@ -4,6 +4,7 @@ import { nextProject, projectBySlug, projects } from '@/content/projects';
 import { nextSection, projectPages, type Block, type Img } from '@/content/projectPages';
 import { ArrowUpRight, Plus } from '@/components/Icons';
 import { media } from '@/lib/media';
+import { reducedMotion } from '@/lib/motion';
 import { Link } from '@/lib/router';
 import { projectPath } from '@/lib/routes';
 import { scrollToId as goTo } from '@/lib/scroll';
@@ -36,16 +37,28 @@ export function ProjectView({ slug }: { slug: string }) {
   const [toc, setToc] = useState(false);
   const chapters = useRef<(HTMLElement | null)[]>([]);
   const nextRef = useRef<HTMLElement | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+  const [done, setDone] = useState(false);
+  const [shot, setShot] = useState(0);
   const [intro, ...rest] = page.chapters;
+  // Carte « à suivre » : la couverture puis les images du projet suivant, en coupes franches (Koto).
+  const nextImgs = [next.cover, ...projectPages[next.slug].chapters.flatMap((c) => c.blocks.flatMap((b) => (b.kind === 'full' ? [b.img] : b.imgs)))].slice(0, 6);
 
-  // Chapitre actif : bascule au premier tiers de l'écran.
+  // Chapitre actif (relevé Koto) : bascule quand le filet du chapitre passe à 70 % de la hauteur de l'écran,
+  // dans les deux sens de scroll (dernier chapitre dont le haut est au-dessus de cette ligne).
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i)); }),
-      { rootMargin: '-33% 0px -66% 0px' },
-    );
-    chapters.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    const on = () => {
+      const line = innerHeight * 0.7;
+      let k = 0;
+      chapters.current.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line) k = i; });
+      setActive(k);
+    };
+    on();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
   }, [slug]);
 
   // Barre de sommaire (mobile, tablette) : cachée en haut, monte dès qu'on descend, redescend au dernier écran.
@@ -54,7 +67,7 @@ export function ProjectView({ slug }: { slug: string }) {
       const max = document.documentElement.scrollHeight - innerHeight;
       setProgress(max > 0 ? Math.min(1, scrollY / max) : 0);
       const nextTop = nextRef.current?.getBoundingClientRect().top ?? Infinity;
-      setBar(scrollY > 40 && nextTop > innerHeight * 0.5);
+      setBar(scrollY > 40 && nextTop >= innerHeight - 1);
     };
     on();
     addEventListener('scroll', on, { passive: true });
@@ -63,14 +76,60 @@ export function ProjectView({ slug }: { slug: string }) {
   }, [slug]);
   useEffect(() => { if (!bar) setToc(false); }, [bar]);
 
+  // Fin de projet (relevé Koto) : quand la dernière page est atteinte, le contenu se fige, glisse vers la
+  // gauche et s'assombrit au fil du scroll ; la carte du projet suivant grandit depuis le coin bas droit ;
+  // en fin de course, titres et liens apparaissent en fondu (0,3 s).
+  useEffect(() => {
+    const top = topRef.current, stage = stageRef.current, run = nextRef.current;
+    if (!top || !stage || !run) return;
+    const card = stage.querySelector<HTMLElement>('[data-card]');
+    const reduce = reducedMotion();
+    const fit = () => top.style.setProperty('--top-h', `${top.offsetHeight}px`);
+    const ro = new ResizeObserver(fit);
+    ro.observe(top);
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - run.getBoundingClientRect().top) / vh));
+      const q = reduce ? (p > 0.5 ? 1 : 0) : p;
+      top.style.transform = q ? `translate3d(${-40 * q}vw,0,0)` : '';
+      top.style.opacity = q ? String(1 - 0.7 * q) : '';
+      stage.style.setProperty('--p', String(q));
+      stage.dataset.on = String(p > 0);
+      if (card) card.style.setProperty('--p', String(q));
+      setNear(p > 0);
+      setDone(p > 0.9);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    fit(); paint();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); removeEventListener('scroll', on); removeEventListener('resize', on); top.style.transform = ''; top.style.opacity = ''; };
+  }, [slug]);
+  useEffect(() => {
+    if (!near || reducedMotion()) return;
+    // N'avance que vers une image déjà chargée : pas de carte vide pendant un chargement.
+    const t = window.setInterval(() => setShot((v) => {
+      const imgs = stageRef.current?.querySelectorAll<HTMLImageElement>('[data-card] img');
+      if (!imgs) return v;
+      for (let d = 1; d < imgs.length; d++) {
+        const k = (v + d) % imgs.length;
+        if (imgs[k].complete && imgs[k].naturalWidth) return k;
+      }
+      return v;
+    }), 600);
+    return () => window.clearInterval(t);
+  }, [near, nextImgs.length]);
+
   const C = 2 * Math.PI * 11;
   const meta = (
     <div className={`${s.meta} t-over c-2`}><p>{p.sector}</p><span aria-hidden="true" /><p>{p.year}</p></div>
   );
 
   return (
-    <article className={s.page}>
-      <div className={s.top}>
+    <article className={s.page} data-project={slug} data-reveal-skip>
+      <div ref={topRef} className={s.top}>
         <aside className={s.aside} aria-label="Sommaire du projet">
           <div className={s.asideHead}>
             <div><h1 className="t-title">{p.name}</h1><p className="t-title c-2">{p.summary}</p></div>
@@ -79,7 +138,7 @@ export function ProjectView({ slug }: { slug: string }) {
           <nav aria-label="Chapitres" className={s.nav}>
             {page.chapters.map((c, k) => (
               <a key={c.id} href={`#${c.id}`} className="t-body" aria-current={k === active ? 'true' : undefined} onClick={(e) => { e.preventDefault(); goTo(c.id); }}>
-                {k === active && <span className={s.navDot} aria-hidden="true" />}{c.label}
+                <span className={s.navDot} aria-hidden="true" />{c.label}
               </a>
             ))}
           </nav>
@@ -90,7 +149,7 @@ export function ProjectView({ slug }: { slug: string }) {
         </aside>
 
         <div className={s.main}>
-          <div className={s.cover}>
+          <div className={s.cover} data-cover>
             <picture>
               {p.coverMobile && <source media="(max-width: 833px)" srcSet={media(p.coverMobile.id)} />}
               <img src={media(p.cover.id)} alt={p.cover.alt} style={{ background: p.cover.bg }} data-portrait-fit={p.cover.portraitFit} />
@@ -128,28 +187,41 @@ export function ProjectView({ slug }: { slug: string }) {
         </div>
       </div>
 
+      {/* Piste de fin : un écran de scroll pendant lequel la scène « à suivre » (fixe) prend le relais. */}
       <section ref={nextRef} className={s.next} aria-labelledby="h-next">
-        <div className={s.nextIn}>
-          <div className={s.nextHead}>
-            <h2 id="h-next" className="t-over c-2">{nextSection.label}</h2>
-            <Link href="/work/" className={`${s.all} ${s.allM} t-over`}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
-            <p className={s.nextName}>
-              <Link href={projectPath(next.slug)}><span>{next.name}</span><span className="c-2">{next.summary}</span></Link>
-            </p>
-          </div>
-          <div className={s.nextFoot}>
-            <div className={s.cta}>
-              <p className="t-small">{nextSection.contactTitle}<span className="c-2">{nextSection.contactText}</span></p>
-              <div><Link href="/contact/" className={s.ctaBtn}><span className="t-over">{nextSection.contactCta}</span><ArrowUpRight /></Link></div>
+        <div
+          ref={stageRef} className={s.stage} data-done={done}
+          onFocus={() => { if (!done) window.scrollTo({ top: document.documentElement.scrollHeight }); }}
+        >
+          <div className={s.stageBg} aria-hidden="true" />
+          <div className={s.nextIn}>
+            <div className={`${s.nextHead} ${s.fade}`}>
+              <h2 id="h-next" className="t-over c-2">{nextSection.label}</h2>
+              <Link href="/work/" className={`${s.all} ${s.allM} t-over`}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
+              <p className={s.nextName}>
+                <Link href={projectPath(next.slug)}><span>{next.name}</span><span className="c-2">{next.summary}</span></Link>
+              </p>
             </div>
-            <div className={s.nextCard}>
-              <div className={`${s.nextCardHead} t-over c-2`}>
-                <Link href="/work/" className={s.all}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
-                <p>({projects.length})</p>
+            <div className={s.nextFoot}>
+              <div className={`${s.cta} ${s.fade}`}>
+                <p className="t-small">{nextSection.contactTitle}<span className="c-2">{nextSection.contactText}</span></p>
+                <div><Link href="/contact/" className={s.ctaBtn}><span className="t-over">{nextSection.contactCta}</span><ArrowUpRight /></Link></div>
               </div>
-              <Link href={projectPath(next.slug)} className={s.nextImg} tabIndex={-1} aria-hidden="true">
-                <img src={media(next.cover.id)} alt="" loading="lazy" style={{ background: next.cover.bg }} data-portrait-fit={next.cover.portraitFit} />
-              </Link>
+              <div className={s.nextCard}>
+                <div className={`${s.nextCardHead} ${s.fade} t-over c-2`}>
+                  <Link href="/work/" className={s.all}><span aria-hidden="true">[</span><span>{nextSection.allLabel}</span><span aria-hidden="true">]</span></Link>
+                  <p>({projects.length})</p>
+                </div>
+                <Link href={projectPath(next.slug)} className={s.nextImg} data-card tabIndex={-1} aria-hidden="true">
+                  {(near ? nextImgs : nextImgs.slice(0, 1)).map((im, k) => (
+                    <img
+                      key={im.id} src={media(im.id)} alt="" loading={near ? 'eager' : 'lazy'} decoding="async"
+                      data-on={k === (near ? shot : 0)} style={{ background: im.bg ?? '#202020', objectPosition: 'pos' in im ? im.pos : undefined }}
+                      data-portrait-fit={k === 0 ? next.cover.portraitFit : undefined}
+                    />
+                  ))}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

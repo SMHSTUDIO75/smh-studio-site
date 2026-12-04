@@ -19,6 +19,8 @@ export function PageCurtain() {
     const key = `smh-seen:${route.path}`;
     let seen = false;
     try { seen = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); } catch { /* stockage refusé : rideau à chaque fois */ }
+    // Ouverture d'un projet : sa propre transition (ProjectTransition) remplace le rideau.
+    if (document.documentElement.dataset.ptx) { setMode('idle'); return; }
     setLabel(route.key === 'home' ? 'SMH STUDIO' : route.label);
     setMode(seen ? 'fade' : 'curtain');
     setN((v) => v + 1);

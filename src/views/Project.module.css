@@ -1,9 +1,11 @@
 /* Page projet. Mobile < 834, tablette 834–1193, desktop ≥ 1194 (planches Projet*, ProjetCjf*, ProjetKilira*). */
-.page { position: relative; }
+.page { position: relative; overflow-x: clip; }
+/* Fin de projet : le contenu se fige quand son bas atteint le bas de l'écran (hauteur mesurée en JS). */
+.top { position: sticky; top: calc(100svh - var(--top-h, 100svh)); transform-origin: 0 50%; }
 .aside { display: none; }
 .main { display: flex; flex-direction: column; }
 .cover { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
-.cover img, .frame img, .nextImg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover img, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .cover img[data-portrait-fit='contain'] { object-fit: contain; }
 
 .mHead { padding: 0 0.5rem; }
@@ -31,8 +33,15 @@
 .right { display: flex; flex-direction: column; gap: 1rem; padding: 0 0.5rem; }
 .right .text { padding-bottom: 0.75rem; }
 
-/* À suivre */
-.next { display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 0.5rem 0; overflow: hidden; }
+/* À suivre : un écran de piste ; la scène est fixe et prend le relais pendant ce dernier écran. */
+.next { position: relative; height: 100vh; height: 100svh; }
+.stage { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }
+.stage[data-on='true'], .stage:focus-within { opacity: 1; }
+.stage[data-done='true'] a { pointer-events: auto; }
+.stageBg { position: absolute; inset: 0; background: var(--c-black); opacity: var(--p, 0); }
+.fade { opacity: 0; transition: opacity 300ms linear; }
+.stage[data-done='true'] .fade, .stage:focus-within .fade { opacity: 1; }
+.nextIn { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 0.5rem 0; }
 .nextHead { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'label all' 'name name'; row-gap: 12rem; align-items: center; }
 .nextHead h2 { grid-area: label; position: relative; top: 1px; }
 .allM { grid-area: all; }
@@ -41,8 +50,10 @@
 .nextName { grid-area: name; padding-right: 3.125rem; font-size: var(--t-title-mobile-size); line-height: 1.2; font-weight: 300; }
 .nextName a { display: flex; flex-direction: column; color: var(--c-white); }
 .cta, .nextCardHead { display: none; }
-.nextImg { position: relative; display: block; height: 11.21875rem; overflow: hidden; }
-.nextImg img { position: absolute; top: 0; left: 0; right: 0; height: auto; aspect-ratio: 4 / 5; border-radius: 4px; }
+/* Carte du projet suivant : grandit depuis le coin bas droit au fil de la piste (--p de 0 à 1). */
+.nextImg { position: relative; display: block; height: 11.21875rem; overflow: hidden; clip-path: inset(calc((1 - var(--p, 1)) * 100%) 0 0 calc((1 - var(--p, 1)) * 100%) round 4px); }
+.nextImg img { position: absolute; top: 0; left: 0; right: 0; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; opacity: 0; transform: scale(calc(0.5 + 0.5 * var(--p, 1))); transform-origin: 100% 11.21875rem; }
+.nextImg img[data-on='true'] { opacity: 1; }
 .nextImg img[data-portrait-fit='contain'] { object-fit: contain; object-position: 50% 0%; }
 
 /* Barre de sommaire */
@@ -70,7 +81,7 @@
   .right .text { padding: 0 1.5rem 0.75rem 0; max-width: 31.25rem; }
   .nextName { font-size: var(--t-headline-size); line-height: 1.15; }
   .nextImg { height: 18.53125rem; }
-  .nextImg img { aspect-ratio: 16 / 9; }
+  .nextImg img { aspect-ratio: 16 / 9; transform-origin: 100% 18.53125rem; }
   .nextImg img[data-portrait-fit='contain'] { object-fit: cover; object-position: 50% 50%; }
 }
 
@@ -81,7 +92,9 @@
   .nav { display: flex; flex-direction: column; margin-top: 1.5rem; padding: 0 0.75rem; }
   .nav a { position: relative; display: block; padding: 0.5rem 0; color: var(--c-text-secondary); transition: color var(--duration-167) linear; }
   .nav a[aria-current='true'], .nav a:hover { color: var(--c-white); }
-  .navDot { position: absolute; top: 15.5px; left: -11.5px; width: 3px; height: 3px; border-radius: 50%; background: var(--c-white); }
+  /* Point du chapitre actif (Koto) : s'éteint sur l'ancien (0,1 s) puis s'allume sur le nouveau (0,1 s). */
+  .navDot { position: absolute; top: 15.5px; left: -11.5px; width: 3px; height: 3px; border-radius: 50%; background: var(--c-white); opacity: 0; transition: opacity 100ms linear; }
+  .nav a[aria-current='true'] .navDot { opacity: 1; transition-delay: 100ms; }
   .credits { display: flex; flex-direction: column; gap: 2.25rem; margin-top: auto; padding: 0.75rem 2rem 1rem 1rem; border-radius: var(--radius-md); background: var(--c-bg-surface); }
   .credits p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -93,8 +106,8 @@
   .introTitle { display: block; padding: 0.5rem 0.5rem 0 1.5rem; max-width: 22.5rem; box-sizing: content-box; }
   .intro .text { gap: 0.5rem; padding: 0.5rem 1.5rem 0.75rem 0; max-width: 31.25rem; }
 
-  .next { display: block; position: relative; height: 100vh; height: 100svh; padding: 0; }
-  .nextIn { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 9.25rem; padding: 9.25rem 1rem 1rem 24.75rem; }
+  .stageBg { background: linear-gradient(90deg, rgba(6, 6, 6, 0) 0, rgba(6, 6, 6, 0.6) 14rem, var(--c-black) 26rem); }
+  .nextIn { gap: 9.25rem; padding: 9.25rem 1rem 1rem 24.75rem; }
   .nextHead { grid-template-columns: 15.5rem auto; grid-template-areas: 'label name'; column-gap: 1.5rem; align-items: start; padding-top: 4rem; }
   .allM { display: none; }
   .nextName { width: 22.5rem; padding-right: 0; }
@@ -108,6 +121,6 @@
   .nextCard { display: flex; flex-direction: column; gap: 1rem; width: 26rem; flex-shrink: 0; }
   .nextCardHead { display: flex; align-items: center; justify-content: space-between; }
   .nextImg { height: auto; aspect-ratio: 16 / 9; border-radius: 4px; }
-  .nextImg img { height: 100%; aspect-ratio: auto; }
+  .nextImg img { height: 100%; aspect-ratio: auto; transform-origin: 100% 100%; }
   .bar { display: none; }
 }
