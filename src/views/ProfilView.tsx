@@ -42,7 +42,7 @@ export function ProfilView() {
         <p className={`${s.bio} t-sec`} data-reveal="off">{p.portrait.bio}</p>
         <div className={s.portraitRow}>
           <h2 id="h-portrait" className="t-over">{p.portrait.label}</h2>
-          <div className={s.photo}><img src={media(p.portrait.img.id)} alt={p.portrait.img.alt} loading="lazy" /></div>
+          <div className={s.photo} data-reveal-skip><img src={media(p.portrait.img.id)} alt={p.portrait.img.alt} loading="lazy" /></div>
           <p className={`${s.name} t-over`}>{p.portrait.name}<span className={`${s.role} c-2`}>{p.portrait.role}</span></p>
         </div>
       </section>
@@ -54,7 +54,7 @@ export function ProfilView() {
         <ul className={s.placeGrid}>
           {p.places.items.map((c) => (
             <li key={c.city}>
-              <div className={s.frame43}><img src={media(c.img.id)} alt={c.img.alt} loading="lazy" style={{ objectPosition: c.img.pos }} /></div>
+              <div className={s.frame43} data-reveal-skip><img src={media(c.img.id)} alt={c.img.alt} loading="lazy" style={{ objectPosition: c.img.pos }} /></div>
               <div className={s.placeText}><h3 className="t-body">{c.city}</h3><p className="t-mono c-2">{c.country}</p></div>
             </li>
           ))}
