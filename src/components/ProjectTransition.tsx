@@ -1,15 +1,20 @@
 'use client';
-// Ouverture d'un projet, relevée image par image sur la vidéo Koto (60 i/s) :
-// 1. 0–0,35 s : un panneau noir monte depuis le bas et recouvre la page (l'en-tête reste visible).
-// 2. dès 0,2 s : une ligne d'information monte dans son masque au milieu de l'écran :
-//    compteur « 000% » → « 100% » (≈ 1 s, départ rapide), nom du projet, phrase résumé à droite.
-// 3. ≈ 1,2 s, une fois la couverture du projet chargée : la ligne et le panneau montent d'un écran
-//    pendant que la page projet arrive du bas, d'un seul mouvement (0,85 s, courbe « quiet »).
-// 4. Le sommaire de gauche apparaît ensuite en fondu (0,4 s). Le reste de la page est déjà là, figé.
+// Ouverture d'un projet, relevée image par image sur deux enregistrements Koto (60 i/s) :
+// 1. 0 → 0,95 s : un panneau noir monte depuis le bas et recouvre la page (courbe ajustée sur les
+//    relevés : cubic-bezier(0.45, 0, 0.2, 1)) ; l'en-tête reste visible.
+// 2. La ligne d'information est dans le panneau : elle se découvre avec lui et remonte doucement
+//    (5 % d'écran, 1 s). Compteur « 000% » → « 100% » de 0,25 à 1,2 s ; nom du projet ; résumé à droite.
+// 3. 1,4 s (ou dès que la couverture est chargée, si c'est plus tard) : le panneau et sa ligne montent
+//    d'un écran pendant que la page projet arrive du bas, d'un seul mouvement (0,85 s,
+//    cubic-bezier(0.5, 0, 0.45, 1)).
+// 4. 0,5 s après le début de ce mouvement, le sommaire de gauche apparaît en fondu (0,6 s).
+// Fluidité : la page est rendue pendant que l'écran est noir et immobile ; les deux mouvements
+// (transform seulement) passent par l'API Web Animations, jouée par le compositeur, à l'abri d'un
+// fil principal occupé par le rendu ou le décodage des images.
 // Désactivé si « réduire les animations » est actif : la navigation est alors directe.
 import { useEffect } from 'react';
 import { projectBySlug } from '@/content/projects';
-import { EASE, initGsap, reducedMotion, ScrollTrigger } from '@/lib/motion';
+import { initGsap, reducedMotion, ScrollTrigger } from '@/lib/motion';
 import { setNavigationInterceptor, useNav } from '@/lib/router';
 import { resolve } from '@/lib/routes';
 import s from './ProjectTransition.module.css';
@@ -49,51 +54,59 @@ export function ProjectTransition() {
   return null;
 }
 
+const COVER = { duration: 950, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' };
+const ENTER = { duration: 850, easing: 'cubic-bezier(0.5, 0, 0.45, 1)' };
+const ENTER_AT = 1400;
+
 async function run(slug: string, go: () => void) {
   const gsap = initGsap();
   const p = projectBySlug(slug)!;
   const root = document.documentElement;
+  const t0 = performance.now();
 
   const el = document.createElement('div');
   el.className = s.ptx;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="${s.panel}"><div class="${s.line} t-over">`
-    + `<span class="${s.mask}"><span class="${s.pct}">000%</span></span>`
-    + `<span class="${s.mask}"><span class="${s.name}"></span></span>`
-    + `<span class="${s.mask} ${s.sumWrap}"><span class="${s.sum}"></span></span></div></div>`;
+    + `<span class="${s.pct}">000%</span><span class="${s.name}"></span>`
+    + `<span class="${s.sum}"></span></div></div>`;
   el.querySelector(`.${s.name}`)!.textContent = p.name;
   el.querySelector(`.${s.sum}`)!.textContent = p.summary;
   document.body.appendChild(el);
   const panel = el.firstElementChild as HTMLElement;
-  const texts = el.querySelectorAll<HTMLElement>(`.${s.mask} > span`);
+  const line = panel.firstElementChild as HTMLElement;
   const pct = el.querySelector<HTMLElement>(`.${s.pct}`)!;
   root.dataset.ptx = 'cover';
 
-  // 1 et 2 : recouvrement, ligne d'information, compteur.
+  // 1 et 2 : recouvrement, ligne qui remonte, compteur.
+  const cover = panel.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { ...COVER, fill: 'forwards' });
+  line.animate([{ transform: 'translate3d(0, 5vh, 0)' }, { transform: 'translate3d(0, 0, 0)' }], { duration: 1000, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'forwards' });
   const count = { v: 0 };
-  const intro = gsap.timeline();
-  intro.fromTo(panel, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.35, ease: 'power2.in' }, 0);
-  intro.from(texts, { yPercent: 110, duration: 0.45, ease: 'expo.out' }, 0.2);
-  intro.to(count, { v: 100, duration: 0.95, ease: 'power1.out', onUpdate: () => { pct.textContent = `${String(Math.round(count.v)).padStart(3, '0')}%`; } }, 0.25);
+  gsap.to(count, { v: 100, duration: 0.95, delay: 0.25, ease: 'power1.out', onUpdate: () => { pct.textContent = `${String(Math.round(count.v)).padStart(3, '0')}%`; } });
 
-  await wait(360);
+  // La nouvelle page n'est rendue qu'une fois l'écran entièrement noir : aucun à-coup pendant la montée.
+  await cover.finished;
   go();
-  const [article] = await Promise.all([pageReady(slug), intro.then()]);
-  const main = document.getElementById('contenu');
-  const aside = article?.querySelector<HTMLElement>('aside');
+  const article = await pageReady(slug);
+  await wait(Math.max(0, ENTER_AT - (performance.now() - t0)));
+  // Deux images pour que la page soit peinte avant de bouger.
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-  // 3 : la ligne et le panneau montent d'un écran, la page arrive du bas, d'un seul mouvement.
+  // 3 : le panneau et sa ligne montent d'un écran, la page arrive du bas, d'un seul mouvement.
   window.scrollTo(0, 0);
   root.dataset.ptx = 'enter';
-  const vh = innerHeight;
-  const out = gsap.timeline();
-  if (aside) gsap.set(aside, { opacity: 0 });
-  out.fromTo(panel, { y: 0 }, { y: -vh, duration: 0.85, ease: EASE.quiet }, 0);
-  if (main) out.fromTo(main, { y: vh }, { y: 0, duration: 0.85, ease: EASE.quiet, clearProps: 'transform' }, 0);
+  const main = document.getElementById('contenu');
+  const aside = article?.querySelector<HTMLElement>('aside');
+  if (aside) aside.style.opacity = '0';
+  if (main) main.style.willChange = 'transform';
+  const moves = [panel.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, -100%, 0)' }], { ...ENTER, fill: 'forwards' })];
+  if (main) moves.push(main.animate([{ transform: 'translate3d(0, 100vh, 0)' }, { transform: 'translate3d(0, 0, 0)' }], ENTER));
   // 4 : le sommaire en fondu.
-  if (aside) out.to(aside, { opacity: 1, duration: 0.4, ease: 'none', clearProps: 'opacity' }, 0.8);
-  await out.then();
+  const fade = aside?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 500, easing: 'linear', fill: 'forwards' });
+  await Promise.all(moves.map((a) => a.finished));
   el.remove();
+  if (main) main.style.willChange = '';
   delete root.dataset.ptx;
   ScrollTrigger.refresh();
+  if (fade && aside) { await fade.finished; aside.style.opacity = ''; fade.cancel(); }
 }

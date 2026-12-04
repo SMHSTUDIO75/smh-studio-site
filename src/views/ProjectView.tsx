@@ -87,25 +87,38 @@ export function ProjectView({ slug }: { slug: string }) {
     const fit = () => top.style.setProperty('--top-h', `${top.offsetHeight}px`);
     const ro = new ResizeObserver(fit);
     ro.observe(top);
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
+    // Progression lissée (comme un scrub GSAP) : la cible suit le scroll, l'affichage la rejoint en douceur,
+    // ce qui gomme les crans de molette. Transform et opacity seulement, couches GPU pendant la séquence.
+    let raf = 0, cur = 0, target = 0;
+    const read = () => {
       const vh = innerHeight;
-      const p = Math.min(1, Math.max(0, (vh - run.getBoundingClientRect().top) / vh));
-      const q = reduce ? (p > 0.5 ? 1 : 0) : p;
-      top.style.transform = q ? `translate3d(${-40 * q}vw,0,0)` : '';
-      top.style.opacity = q ? String(1 - 0.7 * q) : '';
-      stage.style.setProperty('--p', String(q));
-      stage.dataset.on = String(p > 0);
-      if (card) card.style.setProperty('--p', String(q));
-      setNear(p > 0);
-      setDone(p > 0.9);
+      return Math.min(1, Math.max(0, (vh - run.getBoundingClientRect().top) / run.offsetHeight));
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    fit(); paint();
+    const apply = (p: number) => {
+      const q = reduce ? (p > 0.5 ? 1 : 0) : p;
+      const on = q > 0.0005;
+      top.style.transform = on ? `translate3d(${-50 * q}vw,0,0)` : '';
+      top.style.opacity = on ? String(1 - 0.7 * q) : '';
+      top.style.willChange = on ? 'transform, opacity' : '';
+      stage.style.setProperty('--p', on ? q.toFixed(4) : '0');
+      stage.dataset.on = String(on);
+      if (card) card.style.setProperty('--p', on ? q.toFixed(4) : '0');
+      setNear(on);
+      setDone(q > 0.9);
+    };
+    const tick = () => {
+      raf = 0;
+      target = read();
+      cur += (target - cur) * (reduce ? 1 : 0.12);
+      if (Math.abs(target - cur) < 0.0005) cur = target;
+      apply(cur);
+      if (cur !== target) raf = requestAnimationFrame(tick);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    fit(); cur = target = read(); apply(cur);
     addEventListener('scroll', on, { passive: true });
     addEventListener('resize', on);
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); removeEventListener('scroll', on); removeEventListener('resize', on); top.style.transform = ''; top.style.opacity = ''; };
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); removeEventListener('scroll', on); removeEventListener('resize', on); top.style.transform = ''; top.style.opacity = ''; top.style.willChange = ''; };
   }, [slug]);
   useEffect(() => {
     if (!near || reducedMotion()) return;

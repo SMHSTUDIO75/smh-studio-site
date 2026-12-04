@@ -34,7 +34,7 @@
 .right .text { padding-bottom: 0.75rem; }
 
 /* À suivre : un écran de piste ; la scène est fixe et prend le relais pendant ce dernier écran. */
-.next { position: relative; height: 100vh; height: 100svh; }
+.next { position: relative; height: 150vh; height: 150svh; }
 .stage { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }
 .stage[data-on='true'], .stage:focus-within { opacity: 1; }
 .stage[data-done='true'] a { pointer-events: auto; }
