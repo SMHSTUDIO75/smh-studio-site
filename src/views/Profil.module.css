@@ -1,0 +1,81 @@
+/* Profil (planche ProfilDesktop, version 2). Mobile et tablette : approximation à recaler sur ProfilMobile/ProfilTablette. */
+.page { padding: 0 1rem; }
+.open { display: flex; flex-direction: column; gap: 3rem; padding: 7.625rem 0 2.5rem; }
+.openTop h1, .openTop p { margin: 0; }
+.goto { display: flex; align-items: center; gap: 0.5rem; min-height: 1.125rem; }
+.goto > p { width: 8.1875rem; flex-shrink: 0; position: relative; top: 1px; }
+.goto ul { display: flex; flex-wrap: wrap; gap: 0.5rem 2.25rem; margin: 0; padding: 0; list-style: none; }
+.goto a { color: var(--c-white); }
+.banner { position: relative; aspect-ratio: 1480 / 230; border-radius: var(--radius-sm); overflow: hidden; }
+.bannerMedia { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1515 / 660; margin-top: -24.639%; will-change: transform; }
+.bannerMedia img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--c-darkest-grey); }
+
+.rule { height: 1px; background: var(--c-border-subtle); }
+.kickerWrap { padding: 1.5rem 0 2.5rem; }
+.kicker { display: flex; align-items: center; gap: 0.5rem; }
+.kicker > * { position: relative; top: 1px; }
+.statement { margin: 0; }
+.values { padding: 2.25rem 0 7.5rem; }
+.valueGrid, .placeGrid { list-style: none; margin: 0; padding: 0; display: grid; }
+.valueGrid { gap: 2rem; padding-top: 3rem; }
+.valueGrid li, .placeGrid li { display: flex; flex-direction: column; gap: 1rem; }
+.frame43 { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--c-darkest-grey); }
+.frame43 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.valueText { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 0.5rem; }
+.valueText h3 { grid-column: span 2; }
+.valueText p { grid-column: span 6; padding-right: 1.5rem; }
+
+.portrait { padding: 7.5rem 0 5rem; }
+.bio { margin: 0 0 4rem; }
+.portraitRow { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 0.5rem; align-items: start; }
+.portraitRow h2 { display: none; }
+.name { grid-row: 1; grid-column: 1 / -1; display: flex; justify-content: space-between; }
+.role { text-transform: none; }
+.photo { grid-column: 1 / -1; position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-xs); overflow: hidden; background: var(--c-bg-surface); }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.places { padding-top: 1rem; }
+.placeGrid { gap: 2.5rem; padding: 4rem 0 6rem; }
+.placeGrid li { gap: 0.625rem; }
+.placeGrid .frame43 { border-radius: var(--radius-sm); }
+.placeText { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 0.5rem; }
+.placeText h3 { grid-column: span 3; }
+.placeText p { grid-column: span 4; padding: 2px 0; }
+
+.contact { display: flex; flex-direction: column; gap: 2.5rem; padding: 6rem 0 6rem; }
+.ctaWrap { display: flex; padding-top: 1.5rem; }
+.cta { display: inline-flex; align-items: center; gap: 6px; padding: 17px; border-radius: var(--radius-xs); background: var(--c-button-bg); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); color: var(--c-white); transition: background-color var(--duration-167) linear; }
+.cta:hover { color: var(--c-white); background: var(--c-button-bg-hover); }
+.cta span { position: relative; top: 1px; }
+
+@media (min-width: 834px) {
+  .valueGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0.75rem; }
+  .placeGrid { grid-template-columns: 1fr 1fr; column-gap: 0.5rem; row-gap: 4rem; }
+  .photo { grid-column: 1 / span 1; }
+}
+
+@media (min-width: 1194px) {
+  .open { display: flex; height: 37.5rem; gap: 0; padding: 17.5rem 0 2.5rem; }
+  .openTop { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; }
+  .openTop h1 { grid-column: span 7; padding-left: 0.75rem; }
+  .openTop p { grid-column: span 7; }
+  .goto { margin-top: auto; margin-left: calc((100% + 0.5rem) * 7 / 16); padding: 0 0.5rem; height: 1.125rem; }
+  .values .rule, .places .rule { margin: 0 0.75rem; }
+  .kickerWrap { padding: 1.5rem 0 8.5rem 0.75rem; }
+  .statement { width: calc((100% + 0.5rem) * 7 / 16 - 0.5rem); padding-left: 0.75rem; }
+  .statement.wide { width: calc((100% + 0.5rem) * 8 / 16 - 0.5rem); }
+  .valueGrid { padding: 4.25rem 0.75rem 0; }
+  .portrait { padding: 13rem 0 8.75rem; }
+  .bio { width: 50%; margin: 0 auto 13.75rem; text-align: center; }
+  .portraitRow { grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; align-items: center; padding-bottom: 3.75rem; }
+  .portraitRow h2 { display: block; grid-row: 1; grid-column: span 3; padding-left: 0.75rem; position: relative; top: 1px; }
+  .photo { grid-row: 1; grid-column: 8 / span 2; }
+  .name { grid-row: 1; grid-column: 14 / span 3; justify-content: flex-end; padding-right: 0.75rem; position: relative; top: 1px; }
+  .role { display: none; }
+  .places { display: flex; flex-direction: column; padding-top: 1rem; }
+  .places .kickerWrap { padding-bottom: 8.5rem; }
+  .placeGrid { margin-left: calc((100% + 0.5rem) * 3 / 16); padding: 6.75rem 0.75rem 6rem 0; }
+  .contact { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; min-height: 100vh; padding: 20.625rem 0 0; margin-bottom: -6.75rem; align-content: start; }
+  .contact > .kicker { grid-column: span 7; padding: 0 0 4rem 0.75rem; align-self: start; }
+  .contact > div:last-child { grid-column: span 7; }
+}

@@ -1,0 +1,12 @@
+.card { display: flex; gap: 0.75rem; padding: 0.5rem 0.25rem 0.5rem 0.5rem; border-radius: var(--radius-md); background: var(--c-bg-surface); color: var(--c-white); }
+.card:hover { color: var(--c-white); }
+.card img { width: 4.75rem; height: 4.75rem; flex-shrink: 0; border-radius: var(--radius-xs); object-fit: cover; }
+.text { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 2px 0 4px; }
+.text > :nth-child(2) { position: relative; top: -2px; }
+.meta { margin-top: auto; position: relative; top: 1px; color: var(--c-light-grey); }
+.gl { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.625rem; height: 1.625rem; margin-top: -4px; border-radius: var(--radius-xs); overflow: hidden; -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+.gl svg { position: relative; z-index: 1; }
+.pill { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; transform: scale(0.7); transition: all var(--duration-250) cubic-bezier(.85,0,.85,1); }
+.pill i { position: absolute; inset: 0; background: transparent; transition: background-color var(--duration-167) linear; }
+.card:hover .pill, .card:focus-visible .pill { border-radius: 2px; transform: scale(1); transition-timing-function: cubic-bezier(.15,0,.15,1); }
+.card:hover .pill i, .card:focus-visible .pill i { background: rgba(255, 255, 255, 0.1); }

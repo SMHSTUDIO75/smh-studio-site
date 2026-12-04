@@ -36,7 +36,7 @@ export function resolve(href: string): Route {
     const p = projects.find((x) => x.slug === m[1])!;
     return { key: 'project', path, slug: p.slug, label: p.name, section: section || undefined };
   }
-  return { key: 'not-found', path, label: '404' };
+  return { key: 'not-found', path, label: 'Erreur 404' };
 }
 
 /** Chemin -> ancre de l'aperçu. « /services/#marque » -> « #services--marque ». */

@@ -3,7 +3,7 @@
 .page ul { list-style: none; margin: 0; padding: 0; }
 .aside { padding-top: 4.875rem; }
 .head { padding: 3.75rem 0 3rem; }
-.feat, .grid { display: none; }
+.aside .feat, .grid { display: none; }
 .count { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--c-mid-grey); }
 .count p { position: relative; top: 1px; }
 .list ul { display: grid; gap: 1.5rem; padding: 1rem 0 4.25rem; }
@@ -22,17 +22,7 @@
   .aside { position: sticky; top: 0; align-self: flex-start; display: flex; flex-direction: column; width: var(--l-sidebar-open); height: 100vh; height: 100svh; flex-shrink: 0; padding: 1rem 0; }
   .head { padding: 6.75rem 0.75rem 0.75rem; }
   .list { display: none; }
-  .feat { display: flex; gap: 0.75rem; margin-top: auto; padding: 0.5rem 0.25rem 0.5rem 0.5rem; border-radius: var(--radius-md); background: var(--c-bg-surface); color: var(--c-white); }
-  .feat img { width: 4.75rem; height: 4.75rem; flex-shrink: 0; border-radius: var(--radius-xs); object-fit: cover; }
-  .featText { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 2px 0 4px; }
-  .featText > :nth-child(2) { position: relative; top: -2px; }
-  .featSector { margin-top: auto; position: relative; top: 1px; color: var(--c-light-grey); }
-  .gl { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.625rem; height: 1.625rem; margin-top: -4px; border-radius: var(--radius-xs); overflow: hidden; -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
-  .gl svg { position: relative; z-index: 1; }
-  .glPill { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; transform: scale(0.7); transition: all var(--duration-250) cubic-bezier(.85,0,.85,1); }
-  .glPill i { position: absolute; inset: 0; background: transparent; transition: background-color var(--duration-167) linear; }
-  .feat:hover .glPill { border-radius: 2px; transform: scale(1); transition-timing-function: cubic-bezier(.15,0,.15,1); }
-  .feat:hover .glPill i { background: rgba(255, 255, 255, 0.1); }
+  .aside .feat { display: flex; margin-top: auto; }
 
   .grid { display: flex; align-items: flex-start; gap: 0.5rem; flex: 1; min-width: 0; padding: 1rem 0; }
   .col { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 0; }

@@ -6,6 +6,7 @@ import { ArrowUpRight, Plus } from '@/components/Icons';
 import { media } from '@/lib/media';
 import { Link } from '@/lib/router';
 import { projectPath } from '@/lib/routes';
+import { scrollToId as goTo } from '@/lib/scroll';
 import s from './Project.module.css';
 
 const Pic = ({ img, eager }: { img: Img; eager?: boolean }) => (
@@ -23,14 +24,6 @@ function BlockView({ b }: { b: Block }) {
       {b.imgs.map((im, k) => <div key={im.id} className={`${s.frame} ${k === 0 ? s.trioBig : ''}`}><Pic img={im} /></div>)}
     </div>
   );
-}
-
-/** Défilement doux vers un chapitre (sans toucher à l'ancre, qui sert au routage de l'aperçu). */
-function goTo(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60, behavior: reduce ? 'auto' : 'smooth' });
 }
 
 export function ProjectView({ slug }: { slug: string }) {

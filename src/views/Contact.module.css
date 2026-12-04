@@ -1,0 +1,64 @@
+/* Contact (planches Contact*, ContactErreur*, ContactEnvoye*). Champs : composant Field du design system. */
+.page { padding: 0 1rem 3rem; }
+.side { padding-top: 7.625rem; }
+.rows { margin-top: 4.5rem; }
+.row { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem 0 2.25rem; border-top: 1px solid var(--c-border-subtle); }
+.rowBody { min-width: 0; }
+.social { margin-top: 3rem; }
+.social ul { list-style: none; margin: 0; padding: 0; }
+.social li { height: 1.125rem; }
+.social a { cursor: default; }
+.card { width: 100%; aspect-ratio: 343 / 206; }
+
+.form { display: flex; flex-direction: column; gap: 1.5rem; }
+.field { display: flex; flex-direction: column; gap: 0.5rem; }
+.field label { display: flex; gap: 0.5rem; color: var(--c-text-secondary); position: relative; top: 1px; }
+.optional { color: var(--c-text-tertiary); }
+.field input, .field select, .field textarea {
+  display: block; width: 100%; margin: 0; padding: 14px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: var(--radius-xs);
+  background: var(--c-button-bg); font: inherit; font-size: 1rem; line-height: 1.25rem; color: var(--c-white); outline: none;
+  transition: border-color var(--duration-167) linear;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--c-text-tertiary); }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--c-white); box-shadow: 0 0 0 1px var(--c-white); }
+.field [aria-invalid='true'] { border-color: var(--c-white); }
+.field textarea { min-height: 9rem; height: 9rem; resize: none; }
+.select { position: relative; }
+.select select { padding-right: 38px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.select select[data-empty='true'] { color: var(--c-text-tertiary); }
+.select option { color: #000; }
+.select > span { position: absolute; top: 50%; right: 14px; margin-top: -5px; color: var(--c-white); pointer-events: none; }
+.error { color: var(--c-white); }
+.submitRow { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.glass { background: var(--c-button-bg); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); color: var(--c-white); }
+.submit { display: inline-flex; align-items: center; gap: 6px; padding: 17px 16px; border-radius: var(--radius-xs); transition: background-color var(--duration-167) linear; }
+.submit:hover { background: var(--c-button-bg-hover); }
+.submit:disabled { opacity: 0.6; cursor: progress; }
+.submit span, .btn span { position: relative; top: 1px; }
+.u { color: var(--c-white); text-decoration: underline; text-decoration-thickness: 0.6px; text-underline-offset: 3px; }
+.sim { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem 0.75rem; border: 1px dashed var(--c-border-solid); border-radius: var(--radius-xs); color: var(--c-text-tertiary); }
+.sim label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.sent { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; outline: none; }
+.sentActions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.btn { display: inline-flex; align-items: center; padding: 14px; border-radius: var(--radius-xs); color: var(--c-text-secondary); }
+.btn.glass { color: var(--c-white); }
+.btn:hover { color: var(--c-white); }
+
+.direct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.5rem; align-items: start; }
+.coords { display: flex; flex-direction: column; gap: 4px; position: relative; top: -4px; padding: 4px 0; }
+.coords a { display: flex; align-items: center; height: 1.125rem; color: var(--c-white); }
+.coords p { margin-top: 1.25rem; }
+
+@media (min-width: 834px) {
+  .row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: 0.5rem; row-gap: 1.5rem; }
+  .rowHead { grid-column: span 4; }
+  .rowBody { grid-column: span 5; padding-right: 0.75rem; }
+  .card { grid-column: 1 / -1; aspect-ratio: 802 / 481; }
+}
+@media (min-width: 1194px) {
+  .page { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; padding-bottom: 0; }
+  .side { grid-column: span 5; position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; padding: 17.5rem 0 0 0.75rem; }
+  .rows { grid-column: 8 / span 9; margin: 0; padding: 17.5rem 0 12.5rem; }
+  .row { border-top: 0; background: linear-gradient(var(--c-border-subtle), var(--c-border-subtle)) top left / calc(100% - 0.75rem) 1px no-repeat; }
+  .card { display: none; }
+}

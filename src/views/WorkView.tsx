@@ -2,6 +2,7 @@
 import { projects, projectBySlug } from '@/content/projects';
 import { work } from '@/content/work';
 import { ArrowUpRight } from '@/components/Icons';
+import { MiniCard } from '@/components/MiniCard';
 import { media } from '@/lib/media';
 import { Link } from '@/lib/router';
 import { projectPath } from '@/lib/routes';
@@ -19,15 +20,7 @@ export function WorkView() {
           <h1 className="t-title">{work.title}</h1>
           <p className="t-title c-2">{work.subtitle}</p>
         </div>
-        <Link href={projectPath(feat.slug)} className={s.feat}>
-          {feat.thumb && <img src={media(feat.thumb.id)} alt="" style={{ background: feat.thumb.bg }} />}
-          <span className={s.featText}>
-            <span className="t-body">{feat.name}</span>
-            <span className="t-body c-2">{feat.summary}</span>
-            <span className={`${s.featSector} t-over-s`}>{feat.sector}</span>
-          </span>
-          <span className={s.gl} aria-hidden="true"><span className={s.glPill}><i /></span><ArrowUpRight /></span>
-        </Link>
+        <MiniCard className={s.feat} href={projectPath(feat.slug)} img={feat.thumb!.id} bg={feat.thumb!.bg} title={feat.name} text={feat.summary} meta={feat.sector} />
       </aside>
 
       {/* Mobile et tablette : liste avec légende sous l'image */}

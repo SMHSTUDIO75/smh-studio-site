@@ -1,0 +1,39 @@
+/* Pages légales (planches MentionsLegales*, Confidentialite*). */
+.page { padding: 0 1rem 3rem; }
+.title { padding-top: 7.625rem; }
+.toc { display: none; }
+.introTitle { margin-top: 4.5rem; }
+.intro { margin-top: 1rem; color: var(--c-white); }
+.rule { height: 1px; background: var(--c-darkest-grey, #202020); margin-top: 2.25rem; }
+.body > div:first-of-type .rule { margin-top: 3.75rem; }
+.section { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem; }
+.head { display: flex; gap: 0.5rem; align-items: flex-start; }
+.head > * { position: relative; top: 1px; }
+.head p { flex-shrink: 0; }
+.text p + p { margin-top: 0.5rem; }
+.text ul { list-style: none; margin: 1rem 0; padding: 0 0 0 1.5rem; }
+.text ul:last-child { margin-bottom: 0; }
+.text li { position: relative; }
+.text li + li { margin-top: 0.5rem; }
+.text li::before { content: ''; position: absolute; top: 6px; left: -1.5rem; width: 6px; height: 6px; background: var(--c-text-secondary); }
+.u { color: inherit; text-decoration: underline; text-decoration-thickness: 0.6px; text-underline-offset: 3px; }
+
+@media (min-width: 1194px) {
+  .page { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; padding-bottom: 0; }
+  .side { grid-column: span 5; position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; padding-top: 17.5rem; }
+  .title { padding: 0 0 0 0.75rem; }
+  .toc { display: block; position: absolute; left: 0; bottom: 1.5rem; }
+  .toc a { position: relative; display: block; width: 2.5rem; height: 0.75rem; }
+  .dash { position: absolute; top: 6px; left: 0.75rem; width: 0.5rem; height: 1px; background: var(--c-mid-grey); transition: width var(--duration-250) var(--ease-quiet), background-color var(--duration-250) linear; }
+  .toc a[aria-current='true'] .dash { width: 1rem; background: var(--c-white); }
+  .tip { position: absolute; top: -10px; left: 2.5rem; height: 2rem; padding: 0.5rem; white-space: nowrap; background: var(--c-bg-surface); opacity: 0; pointer-events: none; transition: opacity 0.2s; color: var(--c-white); }
+  .toc a:hover .tip, .toc a:focus-visible .tip { opacity: 1; }
+  .body { grid-column: 6 / span 11; padding: 28.75rem 0 6.9375rem; }
+  .introTitle { margin-top: 0; }
+  .intro { max-width: 43.1875rem; }
+  .rule { margin: 3.75rem 0.75rem 0 0; }
+  .body > div:first-of-type .rule { margin-top: 5.25rem; }
+  .section { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); column-gap: 0.5rem; gap: 0 0.5rem; margin-top: 1.5rem; padding-bottom: 1.5rem; }
+  .head { grid-column: 1 / span 4; }
+  .text { grid-column: 5 / span 7; max-width: 35.75rem; margin-top: 1.5rem; }
+}
