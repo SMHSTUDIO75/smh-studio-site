@@ -55,7 +55,7 @@ export function ServicesView() {
   return (
     <div className={s.page}>
       <section aria-label="Ouverture" className={s.open} data-reveal-skip>
-        <div className={s.openTop}><h1 className="t-sec">{sv.title}</h1><p className="t-sec c-2">{sv.lead}</p></div>
+        <div className={s.openTop}><h1 className="t-sec">{sv.title}</h1>{' '}<p className="t-sec c-2">{sv.lead}</p></div>
         <div className={s.goto}>
           <p className="t-over c-2">{sv.goTo}</p>
           <nav aria-label="Sections"><ul>{anchors.map((a) => (
@@ -63,7 +63,7 @@ export function ServicesView() {
           ))}</ul></nav>
         </div>
       </section>
-      <div className={s.banner} data-parallax="-5,40"><div className={s.bannerMedia} data-parallax-media><img src={media(sv.banner.id)} alt={sv.banner.alt} /></div></div>
+      <div className={s.banner} data-parallax="-5,40" data-parallax-min="1194"><div className={s.bannerMedia} data-parallax-media><img src={media(sv.banner.id)} alt={sv.banner.alt} /></div></div>
 
       <section aria-labelledby="h-services" className={s.services}>
         <div className={s.rule} />
@@ -87,8 +87,7 @@ export function ServicesView() {
           <div className={s.blocks}>
             {sv.items.map((it, k) => (
               <div key={it.id} id={it.id} ref={(el) => { blocks.current[k] = el; }} className={s.block} data-on={k === active}>
-                <h3 className={`${s.name} t-headline`}>{it.name}</h3>
-                <p className={`${s.phrase} t-headline`}>{it.text}</p>
+                <div className={s.head}><h3 className={`${s.name} t-headline`}>{it.name}</h3>{' '}<p className={`${s.phrase} t-headline`}>{it.text}</p></div>
                 <div className={s.mVisual}><img src={media(it.img.id)} alt={it.img.alt} loading="lazy" style={{ background: it.img.bg ?? '#202020' }} /></div>
                 <ul className={s.list}>{it.list.map((l) => <li key={l} className="t-body">{l}</li>)}</ul>
               </div>

@@ -66,6 +66,8 @@ export function Motion() {
           document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((frame) => {
             const m = frame.querySelector('[data-parallax-media]');
             if (!m) return;
+            // data-parallax-min : largeur sous laquelle le média reste fixe (bandeau 5:3 mobile/tablette, sans marge de course).
+            if (frame.dataset.parallaxMin && innerWidth < Number(frame.dataset.parallaxMin)) return;
             // data-parallax="a,b" : course du média en % de sa hauteur (défaut -12 → 12).
             const [a, b] = (frame.dataset.parallax || '-12,12').split(',').map(Number);
             gsap.fromTo(m, { yPercent: a }, { yPercent: b, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
