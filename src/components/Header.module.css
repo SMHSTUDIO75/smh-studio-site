@@ -21,7 +21,7 @@
 @media (hover: hover) { .nav a:hover { color: var(--c-white); } }
 .nav a[aria-current='page'] { color: var(--c-white); }
 
-.pill { position: absolute; top: 1rem; left: 1rem; width: var(--l-sidebar-open); border-radius: var(--radius-sm); background: var(--c-bg-surface); overflow: hidden; }
+.pill { position: absolute; top: 1rem; left: 1rem; width: 12.1875rem; transition: width var(--duration-333) var(--ease-quiet); border-radius: var(--radius-sm); background: var(--c-bg-surface); overflow: hidden; }
 .pillBar { display: flex; align-items: center; height: 3rem; padding-right: 0.5rem; }
 .pillLogo { display: flex; align-items: center; flex-shrink: 0; height: 1.3125rem; margin-left: 0.875rem; color: var(--c-white); }
 .pillToggle { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0; height: 100%; text-align: left; }
@@ -40,3 +40,10 @@
 .widgetsBtn { position: absolute; top: 1.25rem; right: 1.25rem; display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 0.5rem; border-radius: var(--radius-sm); mix-blend-mode: exclusion; }
 .widgetsTime { padding-left: 0.5rem; position: relative; top: 1px; color: var(--c-text-nav); }
 .widgetsIcon { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; opacity: 0.7; }
+
+/* Pastille : 195 px par défaut, 320 px sur Work et les pages projet, au survol et à l'ouverture (relevé Koto). */
+.pill[data-wide='true'], .pill:hover, .pill[data-open='true'], .pill:focus-within { width: var(--l-sidebar-open); }
+.crumb { display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding-left: 1.5rem; position: relative; top: 1px; }
+.crumb a { flex-shrink: 0; color: var(--c-text-secondary); }
+.crumbName { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--c-mid-grey); }
+.crumb + .pillToggle { flex: 0 0 auto; margin-left: auto; }

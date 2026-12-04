@@ -51,3 +51,20 @@
 - Services : h2 32/1.15 ; Marque 802×451 ; lignes Digital/Campagne 72 ; texte 16 / 14.
 - Contact : h2 38 ; lignes comme mobile en 16 px.
 - Footer : carte 802×481.
+
+## Notes du canvas (lues le 04/12)
+- Work : colonne gauche collante 320 (titre bicolore, projet mis en avant en bas), grille quinconce 2 col de 532, formats 4:5, 5:3, 4:3 (ordre Koto). Survol : média réduit de 24 px, client+titre apparaissent, autres cartes voilées 70 %. Tablette 2 col 4:3, légende dessous. Mobile 1 col. Pastille 320 WORK. 12 projets provisoires. Pas de pied de page.
+- Projet : desktop colonne collante 320 (titre, secteur/année, sommaire, carte Crédits en bas). Mobile/tablette : titre+intro sous média d'ouverture, barre sommaire fixe bas (cachée en haut, monte au scroll, chapitre en cours, redescend au dernier écran). Tablette textes 2 col. Blocs : plein cadre 16:9, duo 4:5, trio grand à gauche, bandeau 1072×329. irestore 7 chapitres (Contexte, Identité, Système graphique, Applications, Photographie, Campagne, Points de vente). CJF : Contexte, Écusson, Partenariat ; Football · 2023 ; « Le rebranding d’un club de football ». Kilira : Contexte (2 §), Direction graphique ; Livres d’occasion · 2023 ; « L’identité d’une marque de livres d’occasion ».
+- Profil : ouverture (titre, phrase, Aller à : Valeurs, Portrait, Localisation ; bandeau), valeurs (3), portrait, localisation (Paris blanc, Lyon/Montpellier gris), contact, widget Projets, ligne légale. Ancres : arrêt 60 px sous le haut.
+- Services : ouverture + Aller à (Stratégie, Marque, Digital, Campagne, Clients), 4 services ; desktop colonne collante + masque nom (actif quand haut du bloc à 356 px), clients 6 tuiles + témoignage [TÉMOIGNAGE À FOURNIR], contact (Start a project), pied de page + ligne légale.
+- Contact : titre bicolore collant desktop, lignes à filet : formulaire, Contact direct (email, tél, Paris, France, nom en desktop), Réseaux. Carte studio fixe bas gauche desktop. Erreurs : « Indique ton nom. », « Cette adresse semble incomplète. Exemple : nom@domaine.fr », « Dis-moi quelques mots sur ton projet. ». Envoyé : « Message envoyé. » / « Merci, ton message est bien arrivé. Je te réponds personnellement, très vite. » + Voir les projets / Nouveau message. Échec : « L’envoi n’a pas abouti. Réessaie, ou écris-moi directement à <email>. »
+- 404 : grand 404 #141414 BDO 300 en filigrane (desktop 47,55 % largeur, mobile/tablette tourné 90° à 132 %), ligne ERREUR 404 / PAGE INTROUVABLE à gauche mi-hauteur, boutons ACCUEIL (verre) et VOIR LES PROJETS centrés bas ; fondu texte 1 s, boutons 1,3 s. Pastille ERREUR 404.
+- Légal : titre colonne collante, sommaire en tirets bas gauche (desktop, étiquette au survol, tiret suit la section, bascule au 1er tiers, défilement ~1,2 s), sections numérotées sous filet, corps gris, puces carrées. À fournir : SIRET, tél hébergeur, date de mise en ligne.
+
+## Page projet mobile (ProjetCjfMobile, lue le 04/12)
+- Couverture 4:5 pleine largeur sans arrondi (coverMobile). Puis padding 0 8px ; bloc titre : margin 8px 0 28px, padding 16px 8px, gap 24 ; h1 23/27.6 300 + accroche grise ; ligne SECTEUR • ANNÉE (t-over gris, point 2px) ; intro 15/18.75 grise (sans titre de chapitre).
+- Blocs : gap 8, radius 6. Trio mobile : petites images hauteur (4:5 − 8)/2.
+- Chapitre : section padding-top 4 ; filet #2d2d2d ; padding 24px 0 12px ; gap 36 ; libellé t-over gris (padding 0 8) ; titre 23 blanc ; paragraphes gap 8, padding-bottom 12.
+- À suivre : padding 24px 8px 0 ; ligne « À SUIVRE » + [TOUS LES PROJETS] ; gap 192 ; nom suivant 23 (blanc + accroche grise), padding-right 50 ; image du suivant 4:5 (contain pour Kilira, position 50% 0) coupée à 179.5 px de haut (radius 4).
+- Barre de sommaire fixe : left/right 35, hauteur 46, fond #141414, radius 4, padding 4 4 4 0 ; nom du projet t-over gris (padding 0 16) ; bouton verre (chapitre courant t-over blanc + anneau de progression 24 px r=11 stroke 1.25, fond 20 %, et icône +).
+- Pas de pied de page ni de bloc « Un projet en tête ? » en mobile (à vérifier sur tablette).

@@ -37,3 +37,6 @@ export const VideoToggle = ({ paused }: { paused: boolean }) => (
     )}
   </svg>
 );
+export const Plus = ({ size, className }: P) => (
+  <svg {...svg(size)} className={className}><path d="M5 8.41V1.58 M1.58 5H8.41" stroke="currentColor" strokeWidth="1" strokeLinecap="square" fill="none" /></svg>
+);

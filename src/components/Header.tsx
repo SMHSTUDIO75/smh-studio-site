@@ -58,11 +58,17 @@ export function Header() {
               </nav>
             </>
           ) : (
-            <div ref={pillRef} className={s.pill} data-open={pill}>
+            <div ref={pillRef} className={s.pill} data-open={pill} data-wide={route.key === 'work' || isProject}>
               <div className={s.pillBar}>
                 <Link href="/" aria-label="SMH STUDIO, accueil" className={s.pillLogo}><Logo /></Link>
+                {isProject && (
+                  <span className={`${s.crumb} t-over`}>
+                    <Link href="/work/">Work</Link>
+                    <span className={s.crumbName}>{route.label}</span>
+                  </span>
+                )}
                 <button type="button" className={s.pillToggle} aria-expanded={pill} aria-controls="menu-pilule" onClick={() => setPill((v) => !v)}>
-                  <span className={`${s.pillLabel} t-over`}>{route.label}</span>
+                  {!isProject && <span className={`${s.pillLabel} t-over`}>{route.label}</span>}
                   <span className={s.pillDot} aria-hidden="true" />
                   <span className="sr-only">{pill ? 'Fermer le menu' : 'Ouvrir le menu'}</span>
                 </button>
