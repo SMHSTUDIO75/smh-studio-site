@@ -1,0 +1,70 @@
+@import 'tailwindcss/preflight.css' layer(base);
+@import './tokens.css';
+
+/* Paliers : mobile < 834 ; tablette 834–1193 ; desktop ≥ 1194 ; au-delà de 1728 tout grandit (root-scale). */
+html { font-size: 16px; background: var(--c-bg-page); -webkit-text-size-adjust: 100%; }
+@media (min-width: 1728px) { html { font-size: var(--root-scale); } }
+
+body {
+  margin: 0;
+  background: var(--c-bg-page);
+  color: var(--c-text-primary);
+  font-family: var(--font-bdo), Helvetica, Arial, sans-serif;
+  font-weight: 350;
+  font-size: var(--t-body-mobile-size);
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+a { color: var(--c-text-primary); text-decoration: none; transition: color var(--duration-167) linear; }
+@media (hover: hover) { a:hover { color: var(--c-light-grey); } }
+img, video { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+:focus-visible { outline: var(--s-focus-ring-width) solid var(--c-focus-ring); outline-offset: var(--s-focus-ring-offset); }
+::selection { background: var(--c-white); color: var(--c-black); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 600; padding: 8px 12px; background: var(--c-white); color: var(--c-black); border-radius: var(--radius-xs); transform: translateY(-200%); }
+.skip:focus { transform: none; color: var(--c-black); }
+
+/* Styles de texte du design system. Version -mobile sous 834 px, version de base au-delà. */
+.t-display { font-size: var(--t-display-mobile-size); line-height: 1; font-weight: 300; }
+.t-hero { font-size: var(--t-hero-mobile-size); line-height: 1; font-weight: 300; }
+.t-headline { font-size: var(--t-headline-mobile-size); line-height: 1.2; font-weight: 300; }
+/* Titre de section : headline-mobile sous 834 px, hero au-delà (planches Accueil). */
+.t-sec { font-size: var(--t-headline-mobile-size); line-height: 1.2; font-weight: 300; }
+.t-title { font-size: var(--t-title-mobile-size); line-height: 1.2; font-weight: 300; }
+.t-large { font-size: var(--t-large-text-mobile-size); line-height: 1.25; }
+.t-body { font-size: var(--t-body-mobile-size); line-height: 1.25; }
+.t-small { font-size: var(--t-small-body-mobile-size); line-height: 1.25; }
+.t-foot { font-size: var(--t-footnote-size); line-height: 1.25; }
+.t-mono { font-size: var(--t-monospace-size); line-height: 1.2; font-weight: 400; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+.t-over { font-size: var(--t-overline-large-size); line-height: 1; font-weight: 400; text-transform: uppercase; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'case'; }
+.t-over-s { font-size: var(--t-overline-small-size); line-height: 1; font-weight: 400; letter-spacing: -0.02em; text-transform: uppercase; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'case'; }
+@media (min-width: 834px) {
+  .t-display { font-size: var(--t-display-size); letter-spacing: -0.01em; }
+  .t-hero { font-size: var(--t-hero-size); line-height: 1.1; letter-spacing: -0.01em; }
+  .t-headline { font-size: var(--t-headline-size); line-height: 1.15; }
+  .t-sec { font-size: var(--t-hero-size); line-height: 1.1; letter-spacing: -0.01em; }
+  .t-title { font-size: var(--t-title-size); }
+  .t-large { font-size: var(--t-large-text-size); }
+  .t-body { font-size: var(--t-body-size); }
+  .t-small { font-size: var(--t-small-body-size); }
+}
+.c-2 { color: var(--c-text-secondary); }
+.c-3 { color: var(--c-text-tertiary); }
+.c-meta { color: var(--c-text-meta); }
+.block { display: block; }
+
+/* Grille : 8 colonnes sous 1194 px, 16 au-delà ; gouttière 8, marge 16. */
+.grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--l-grid-gutter); }
+@media (min-width: 1194px) { .grid { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+.page-x { padding-left: var(--l-page-margin); padding-right: var(--l-page-margin); }
+
+/* Lien entre crochets « [ Tout voir ] ». */
+.bracket { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--c-text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }
+}

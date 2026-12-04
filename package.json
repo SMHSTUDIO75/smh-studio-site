@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/tokens.mjs && next build",
     "start": "npx serve out",
     "lint": "tsc --noEmit",
     "tokens": "node scripts/tokens.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:artifact": "SMH_TARGET=artifact next build && node scripts/artifact.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
