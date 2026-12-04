@@ -8,6 +8,10 @@ import { useEffect } from 'react';
 import { useNav } from '@/lib/router';
 import { EASE, initGsap, motionLevel, reducedMotion, ScrollTrigger, SplitText } from '@/lib/motion';
 
+// Comme chez Koto : l'animation se rejoue quand on remonte au-dessus de l'élément puis qu'on redescend
+// (jouée en entrant par le bas, remise à zéro en ressortant par le bas).
+const REPLAY = 'play none none reset';
+
 const LINES = 'main .t-sec:not([data-reveal=off]), main [data-reveal=lines]';
 const MEDIA = 'main img:not([data-reveal=off]):not([aria-hidden=true] img)';
 
@@ -29,7 +33,7 @@ export function Motion() {
             splits.push(split);
             gsap.from(split.lines, {
               yPercent: 100, duration: 0.9, ease: EASE.quiet, stagger: 0.08,
-              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+              scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: REPLAY },
             });
           });
           if (enrichi) {
@@ -39,7 +43,7 @@ export function Motion() {
                 opacity: 0, scale: 1.06, duration: 1.1, ease: EASE.quiet,
                 // GSAP écrit « scale: none » en ligne : on nettoie à la fin pour laisser les zooms CSS au survol (page Work).
                 clearProps: 'opacity,transform,scale,translate,rotate',
-                scrollTrigger: { trigger: img.parentElement ?? img, start: 'top 92%', once: true },
+                scrollTrigger: { trigger: img.parentElement ?? img, start: 'top 92%', toggleActions: REPLAY },
               });
             });
           }
@@ -47,7 +51,7 @@ export function Motion() {
           document.querySelectorAll<HTMLElement>('[data-reveal=stagger]').forEach((list) => {
             gsap.from(Array.from(list.children), {
               opacity: 0, duration: 0.6, ease: 'none', stagger: 0.15, clearProps: 'opacity',
-              scrollTrigger: { trigger: list, start: 'top 80%', once: true },
+              scrollTrigger: { trigger: list, start: 'top 80%', toggleActions: REPLAY },
             });
           });
           // Petite carte image (pied de page), relevé image par image sur Koto : elle grandit depuis
@@ -55,7 +59,7 @@ export function Motion() {
           // (« Dites bonjour », email) apparaît ensuite en fondu.
           document.querySelectorAll<HTMLElement>('[data-reveal=pop]').forEach((el) => {
             const txt = el.querySelector('[data-reveal-text]');
-            const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 98%', once: true } });
+            const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 98%', toggleActions: REPLAY } });
             tl.from(el, { scale: 0, transformOrigin: 'left bottom', duration: 0.6, ease: 'expo.out', clearProps: 'transform,scale,translate,rotate' });
             if (txt) tl.from(txt, { opacity: 0, duration: 0.3, ease: 'none', clearProps: 'opacity' }, 0.45);
           });
