@@ -31,6 +31,8 @@ export const projects: Project[] = [
     sector: 'Football',
     cover: { id: 'dd20f1a81cfdd01924bd1dc6e3ea3bdb', alt: 'Maillot du Cercle Jules Ferry avec le nouvel écusson', bg: '#202020' },
     coverMobile: { id: '2c8bc736ef11ac7166b805337b37ab8f' },
+    intro:
+      'Au Cercle Jules Ferry, tout part du nom. Le club rassemble ses joueurs autour de valeurs simples : l’unité, la solidarité, la cohésion. Il lui fallait une image qui les porte. Le club a fait appel au studio pour reconstruire son écusson autour de la forme qui lui donne son nom, le cercle, en lignes pures et équilibrées, puis le porter sur les nouveaux maillots, sur le terrain comme en dehors.',
   },
   {
     slug: 'kilira',
@@ -39,6 +41,8 @@ export const projects: Project[] = [
     year: '2023',
     sector: 'Livres d’occasion',
     cover: { id: 'fa05c3e5df777a0b1418b5fa48466630', alt: 'Logotype Kilira sur fond bleu', bg: '#2c3753', portraitFit: 'contain' },
+    intro:
+      'Chez Kilira, un livre n’a jamais fini sa vie. La marque vend des livres d’occasion et les fait passer d’un lecteur à l’autre. Pour porter cette idée de transmission, elle a confié au studio son identité complète : un logotype construit en deux entités, une direction graphique entre structure et mouvement, déclinée de l’affiche à la papeterie, pour que chaque objet relie un lecteur à celui d’avant.',
   },
 ];
 
