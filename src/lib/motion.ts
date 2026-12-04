@@ -14,6 +14,9 @@ export function initGsap() {
   CustomEase.create('kline', 'M0,0 C0.2,0 0,1 1,1');
   CustomEase.create('pop', 'M0,0 C0,0.34 0.08,0.99 1,1');
   CustomEase.create('soft', 'M0,0 C0.04,0.07 0.1,0.98 1,1');
+  // contact-widget.html : échelle du bloc Contact (0,6 s) et montée du texte et du bouton (0,5 s).
+  CustomEase.create('cwReveal', 'M0,0 C0,0.73 0.41,1 1,1');
+  CustomEase.create('cwText', 'M0,0 C0,0.23 0,1 1,1');
   ready = true;
   return gsap;
 }

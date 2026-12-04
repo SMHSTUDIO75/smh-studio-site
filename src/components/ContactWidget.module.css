@@ -1,0 +1,26 @@
+/* Bloc Contact (contact-widget.html). L'emplacement prend la taille que lui donne la page (pied de page, page Contact). */
+/* .slot : aucune règle ici ; la page qui l'accueille lui donne sa taille et sa position (relative, absolute ou fixed). */
+.slot { min-width: 0; }
+.wrap { position: absolute; inset: 0; transform: scale(0); transform-origin: 0% 100%; opacity: 0; pointer-events: none; will-change: transform; }
+.card { all: unset; box-sizing: border-box; display: block; width: 100%; height: 100%; cursor: pointer; text-align: left; }
+.card:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; border-radius: var(--radius-md); }
+.media { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-md); background: var(--c-darkest-grey); }
+.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% 50%; display: block; }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8px; background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,.8) 100%); }
+.row { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mono { position: relative; top: 1px; display: block; }
+.label { color: var(--c-text-secondary); }
+.email { margin-top: 4px; color: var(--c-white); }
+.text, .btn { transform: translateY(10px); opacity: 0; }
+.text { display: flex; flex-direction: column; }
+.btn { position: relative; display: flex; align-items: center; justify-content: center; padding: 8px; border-radius: 2px; overflow: hidden; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.btnBg { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; transform: scale(.7); transition: transform 250ms cubic-bezier(.85,0,.85,1), border-radius 250ms cubic-bezier(.85,0,.85,1); }
+.btnBg::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0); transition: background-color 167ms linear; }
+.isHover .btnBg { border-radius: 2px; transform: scale(1); transition-timing-function: cubic-bezier(.15,0,.15,1); }
+.isHover .btnBg::after { background: rgba(255,255,255,.1); }
+.card:active .btnBg::after { background: rgba(255,255,255,.05); transition-duration: 83ms; }
+.btnInner { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
+.hoverLabel { display: flex; width: 0; overflow: hidden; margin-right: -6px; }
+.hoverText { display: flex; padding-right: 6px; opacity: 0; white-space: nowrap; color: var(--c-white); }
+.icon { display: flex; align-items: center; justify-content: center; color: var(--c-white); }
+.icon svg { width: 10px; height: 10px; display: block; }

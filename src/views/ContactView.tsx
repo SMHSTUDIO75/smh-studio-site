@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { contact as c } from '@/content/contact';
 import { site } from '@/content/site';
-import { StudioCard } from '@/components/Footer';
+import { ContactWidget } from '@/components/ContactWidget';
 import { ArrowUpRight } from '@/components/Icons';
 import { Link } from '@/lib/router';
 import s from './Contact.module.css';
@@ -151,7 +151,7 @@ export function ContactView() {
               <p className="c-2">Paris, France</p>
             </div>
           </div>
-          <StudioCard className={s.card} />
+          <ContactWidget className={s.card} />
         </div>
 
         <div className={`${s.row} ${s.social}`}>

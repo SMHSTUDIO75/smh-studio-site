@@ -8,7 +8,7 @@
 .social ul { list-style: none; margin: 0; padding: 0; }
 .social li { height: 1.125rem; }
 .social a { cursor: default; }
-.card { width: 100%; aspect-ratio: 343 / 206; }
+.card { position: relative; width: 100%; aspect-ratio: 343 / 206; }
 
 .form { display: flex; flex-direction: column; gap: 1.5rem; }
 .field { display: flex; flex-direction: column; gap: 0.5rem; }
