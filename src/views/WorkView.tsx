@@ -8,6 +8,10 @@ import { Link } from '@/lib/router';
 import { projectPath } from '@/lib/routes';
 import s from './Work.module.css';
 
+// Le média est un peu plus large que son cadre (work-cards.html) : centré, à la hauteur du cadre,
+// il rétrécit avec lui quand le cadre perd 24 px au survol.
+const MEDIA_RATIO: Record<string, string> = { '4 / 5': '568 / 686', '4 / 3': '568 / 402', '5 / 3': '568 / 316' };
+
 export function WorkView() {
   const feat = projectBySlug(work.featured)!;
   const items = projects.map((p, i) => ({ p, i, ratio: work.formats[i % work.formats.length] }));
@@ -52,8 +56,10 @@ export function WorkView() {
             {col.map(({ p, ratio }) => (
               <li key={p.slug}>
                 <Link href={projectPath(p.slug)} className={s.card} style={{ aspectRatio: ratio }}>
-                  <span className={s.media}>
-                    <img src={media(p.cover.id)} alt={p.cover.alt} style={{ background: p.cover.bg, objectFit: ratio === '4 / 5' && p.cover.portraitFit ? 'contain' : 'cover' }} />
+                  <span className={s.frame}>
+                    <span className={s.media} style={{ aspectRatio: MEDIA_RATIO[ratio] }}>
+                      <img src={media(p.cover.id)} alt={p.cover.alt} style={{ background: p.cover.bg, objectFit: ratio === '4 / 5' && p.cover.portraitFit ? 'contain' : 'cover' }} />
+                    </span>
                     <span className={s.veil} />
                   </span>
                   <span className={s.cap}><span>{p.name}</span><span className="c-2">{p.summary}</span></span>
