@@ -37,6 +37,8 @@ export function Motion() {
               if (img.closest('[data-reveal-skip], header, footer, [data-parallax]')) return;
               gsap.from(img, {
                 opacity: 0, scale: 1.06, duration: 1.1, ease: EASE.quiet,
+                // GSAP écrit « scale: none » en ligne : on nettoie à la fin pour laisser les zooms CSS au survol (page Work).
+                clearProps: 'opacity,transform,scale,translate,rotate',
                 scrollTrigger: { trigger: img.parentElement ?? img, start: 'top 92%', once: true },
               });
             });
