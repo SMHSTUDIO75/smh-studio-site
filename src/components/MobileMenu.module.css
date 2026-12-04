@@ -7,7 +7,6 @@
 .links a, .soc a, .legal a { opacity: 0; transform: translateY(-20px); transition: transform 283ms cubic-bezier(.18, .06, .3, .98), opacity 283ms cubic-bezier(.18, .06, .3, .98); }
 .root[data-open='true'] .links a, .root[data-open='true'] .soc a, .root[data-open='true'] .legal a { opacity: 1; transform: translateY(0); transition-delay: 50ms; }
 .links a { display: block; font-size: 1.625rem; line-height: 1.2; font-weight: 300; color: var(--c-white); }
-.links a[aria-current='page'] { color: var(--c-text-secondary); }
 .soc { display: flex; flex-direction: column; gap: 1.5rem; margin-top: auto; padding: 1.5rem 1rem; border-top: 1px solid rgba(255, 255, 255, .1); }
 .soc ul { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
 .soc a { display: block; color: var(--c-white); }

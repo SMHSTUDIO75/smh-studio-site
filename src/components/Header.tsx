@@ -118,6 +118,7 @@ export function Header() {
                               <span className={s.r1}>{n.label}</span>
                               <span className={s.r2} aria-hidden="true">{menuHints[n.href]}</span>
                             </span>
+                            {current(n.href) && <span className={s.cur} aria-hidden="true" />}
                           </span>
                         </Link>
                       ))}

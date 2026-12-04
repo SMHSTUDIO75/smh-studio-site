@@ -83,10 +83,11 @@
 .roll { position: relative; display: block; height: 1.25rem; overflow: hidden; }
 .roll span { display: block; height: 1.25rem; font-size: 1rem; line-height: 1.25rem; font-weight: 350; white-space: nowrap; }
 .r1 { transition: transform 317ms var(--eq) 83ms; }
-.r2 { position: absolute; top: 0; left: 0; color: var(--c-text-secondary); transform: translateY(1.25rem); transition: transform 83ms cubic-bezier(1, 0, 1, 1); }
+.r2 { position: absolute; top: 0; left: 0; color: var(--c-white); transform: translateY(1.25rem); transition: transform 83ms cubic-bezier(1, 0, 1, 1); }
 .ml:hover .pill, .ml:focus-visible .pill { clip-path: inset(0 0 round 4px); transition: clip-path 333ms var(--eq); }
-.ml:hover .fill, .ml:focus-visible .fill, .ml[aria-current='page'] .fill { opacity: 1; transition: opacity 167ms linear; }
-.ml[aria-current='page'] .pill { clip-path: inset(0 0 round 4px); }
+.ml:hover .fill, .ml:focus-visible .fill { opacity: 1; transition: opacity 167ms linear; }
+/* Page en cours (vidéo Koto) : pas de fond gris, seulement un point à droite ; le fond n'apparaît qu'au survol. */
+.cur { position: absolute; top: 50%; right: 0.75rem; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--c-white); }
 .ml:hover .r1, .ml:focus-visible .r1 { transform: translateY(-1.25rem); transition: transform 133ms cubic-bezier(.75, 0, .85, 1); }
 .ml:hover .r2, .ml:focus-visible .r2 { transform: translateY(0); transition: transform 133ms cubic-bezier(0, 0, 0, 1) 133ms; }
 .ml:focus-visible { outline: none; }
