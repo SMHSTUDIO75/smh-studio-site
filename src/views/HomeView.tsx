@@ -139,7 +139,7 @@ export function HomeView() {
           {selection.map((p, i) => (
             <li key={p.slug} ref={(el) => { cards.current[i] = el; }} data-i={i} className={s.card} data-dim={i !== active}>
               <Link href={projectPath(p.slug)} aria-label={`Voir le projet ${p.name}`} data-fly data-cursor="Voir le projet">
-                <picture>
+                <picture data-static-mobile>
                   {p.coverMobile && <source media="(max-width: 833px)" srcSet={media(p.coverMobile.id)} />}
                   <img className={s.cardImg} src={media(p.cover.id)} alt={p.cover.alt} style={{ background: p.cover.bg }} loading={i ? 'lazy' : 'eager'} />
                 </picture>
