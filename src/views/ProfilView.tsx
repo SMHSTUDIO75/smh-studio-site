@@ -27,8 +27,8 @@ export function ProfilView() {
       <section id="valeurs" aria-labelledby="h-valeurs" className={s.values}>
         <div className={s.rule} />
         <div className={s.kickerWrap}><div className={s.kicker}><h2 id="h-valeurs" className="t-over">{p.values.kicker[0]}</h2><p className="t-over c-2">{p.values.kicker[1]}</p></div></div>
-        <p className={`${s.statement} t-sec c-2`}><span className="c-1">{p.values.strong}</span> {p.values.text}</p>
-        <ul className={s.valueGrid}>
+        <p className={`${s.statement} t-sec c-2`} data-reveal="off"><span className="c-1">{p.values.strong}</span> {p.values.text}</p>
+        <ul className={s.valueGrid} data-reveal="fade-list" data-reveal-skip>
           {p.values.items.map((v) => (
             <li key={v.title}>
               <div className={s.frame43}><img src={media(v.img.id)} alt={v.img.alt} loading="lazy" /></div>

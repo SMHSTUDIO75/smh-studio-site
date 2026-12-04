@@ -129,7 +129,7 @@
 .rowTitle { grid-column: 1 / span 4; margin: 0; font-weight: 350; }
 .rowBody { grid-column: 5 / span 4; display: flex; flex-direction: column; gap: 2px; }
 .rowBody a { color: var(--c-text-secondary); }
-.rowBody a:hover { color: var(--c-white); }
+@media (hover: hover) { .rowBody a:hover { color: var(--c-white); } }
 .rowText { display: none; margin: 0; }
 @media (min-width: 1194px) {
   .contact { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; align-items: start; padding: 10.75rem 1rem 9rem; margin-top: 0; }
@@ -139,7 +139,7 @@
   .rule { padding-right: 0.75rem; }
   .rowGrid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   .rowTitle { grid-column: 1 / span 3; }
-  .rowBody { grid-column: 4 / span 5; gap: 0; }
+  .rowBody { grid-column: 4 / span 5; }
   .rowText { display: block; }
 }
 

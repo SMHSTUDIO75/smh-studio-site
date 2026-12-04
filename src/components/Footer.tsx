@@ -38,9 +38,11 @@ export function Footer() {
   return (
     <footer className={s.footer} data-page={route.key}>
       {route.key === 'profil' ? (
-        <MiniCard className={s.widget} href="/work/" img={profil.widget.img} bg="#ffffff" title={profil.widget.title} text={profil.widget.text} meta={profil.widget.meta} />
+        <div className={s.widget} data-pop-box>
+          <MiniCard pop href="/work/" img={profil.widget.img} bg="#ffffff" title={profil.widget.title} text={profil.widget.text} meta={profil.widget.meta} />
+        </div>
       ) : (
-        <StudioCard className={s.card} />
+        <div className={s.card} data-pop-box><StudioCard className={s.cardFill} /></div>
       )}
       <div className={`${s.legal} grid t-small`}>
         <p className={s.copyright}>{site.copyright}</p>

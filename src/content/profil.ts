@@ -5,14 +5,15 @@ export const profil = {
   goTo: '(Aller à)',
   anchors: [{ id: 'valeurs', label: 'Valeurs' }, { id: 'portrait', label: 'Portrait' }, { id: 'localisation', label: 'Localisation' }],
   banner: { id: 'a49fc16aba2766c5ac98fddae79af6c0', alt: 'Pyramide gravée de motifs égyptiens tenue entre les doigts, visage flou à l’arrière-plan' },
+  // Section Valeurs (about-values.html) : étiquette, grande phrase en deux tons, trois cartes courtes. Textes à valider par Nour.
   values: {
-    kicker: ['Profil', 'Valeurs'],
-    strong: 'Valeurs.',
-    text: 'La vision pour orienter ta marque, la proximité pour avancer ensemble, l’exigence pour la faire durer.',
+    kicker: ['Valeurs', 'Ma façon de travailler'],
+    strong: 'Ce qui guide chaque projet.',
+    text: 'Trois principes qui définissent ma façon de travailler avec chaque client.',
     items: [
-      { title: 'Vision', text: 'Voir plus loin que le brief. Ton marché, tes publics, ce que ta marque doit affirmer. Une direction claire, posée avant toute création.', img: { id: 'b4fbee962c3ed3c4f792974b5f18b06a', alt: 'Gravure en noir et blanc, cercles concentriques autour d’un point central' } },
-      { title: 'Proximité', text: 'Un échange direct, à chaque étape. Tes contraintes, ton rythme, tes priorités. Chaque proposition est expliquée, chaque décision prise ensemble.', img: { id: '38a58ccf29380b7b6a69cd314c1da6cd', alt: 'Gravure en noir et blanc, deux mains qui se rapprochent en lignes diagonales' } },
-      { title: 'Exigence', text: 'Typographie, grilles, couleurs. Chaque élément est ajusté, vérifié, puis décliné avec la même rigueur sur tous les supports, sans rien perdre en cohérence.', img: { id: '546f62337a4c05556732610d50e3e374', alt: 'Gravure en noir et blanc, trame de lignes horizontales régulières' } },
+      { title: 'Vision', text: 'Voir plus loin que le brief. Une direction claire, posée avant de dessiner.', img: { id: 'b4fbee962c3ed3c4f792974b5f18b06a', alt: 'Gravure en noir et blanc, cercles concentriques autour d’un point central' } },
+      { title: 'Proximité', text: 'Un échange direct, à chaque étape. Ton rythme, tes priorités, un seul objectif.', img: { id: '38a58ccf29380b7b6a69cd314c1da6cd', alt: 'Gravure en noir et blanc, deux mains qui se rapprochent en lignes diagonales' } },
+      { title: 'Exigence', text: 'Partout où ta marque apparaît. En pixels comme en print.', img: { id: '546f62337a4c05556732610d50e3e374', alt: 'Gravure en noir et blanc, trame de lignes horizontales régulières' } },
     ],
   },
   portrait: {

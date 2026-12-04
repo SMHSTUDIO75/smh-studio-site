@@ -13,6 +13,7 @@ export function initGsap() {
   CustomEase.create('quietExit', 'M0,0 C0.85,0 0.85,1 1,1');
   CustomEase.create('kline', 'M0,0 C0.2,0 0,1 1,1');
   CustomEase.create('pop', 'M0,0 C0,0.34 0.08,0.99 1,1');
+  CustomEase.create('soft', 'M0,0 C0.04,0.07 0.1,0.98 1,1');
   ready = true;
   return gsap;
 }

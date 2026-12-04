@@ -55,24 +55,41 @@ export function Motion() {
               scrollTrigger: { trigger: list, start: 'bottom-=50% bottom', end: 'bottom+=108px bottom', scrub: true },
             });
           });
-          // Carte studio (code de référence fourni) : jouée une seule fois en arrivant tout en bas de la page ;
-          // elle grandit depuis son coin bas gauche (0,6 s), puis texte et bouton montent de 10 px en fondu à 0,5 s.
+          // Liste qui apparaît une seule fois (about-values.html) : fondu 0,8 s, power2.out, 0,15 s entre chaque élément,
+          // quand le haut de la liste atteint le milieu de l'écran.
+          document.querySelectorAll<HTMLElement>('[data-reveal=fade-list]').forEach((list) => {
+            gsap.fromTo(Array.from(list.children), { opacity: 0 }, {
+              opacity: 1, duration: 0.8, ease: 'power2.out', stagger: 0.15,
+              scrollTrigger: { trigger: list, start: 'top 50%', toggleActions: 'play none none none' },
+            });
+          });
+          // Étiquettes qui jaillissent (footer-contact.html, link-widget.html) : l'étiquette grandit depuis son coin bas gauche (0,6 s),
+          // puis à 0,5 s le contenu monte de 10 px en fondu ; la vignette [data-reveal-thumb] passe de ronde à carrée (link widget).
+          // Pied de page : apparaît quand son bas arrive à 40 px du bas de l'écran, disparaît d'un coup quand on remonte
+          // au-dessus de l'endroit où elle entre, et rejoue ensuite. Ailleurs (carte fixe de la page Contact) : une fois, dès qu'elle est visible.
           document.querySelectorAll<HTMLElement>('[data-reveal=pop]').forEach((el) => {
             const txt = el.querySelectorAll('[data-reveal-text]');
+            const thumb = el.querySelector('[data-reveal-thumb]');
+            const ease = el.dataset.popEase || 'pop';
+            const box = el.parentElement?.closest('[data-pop-box]') as HTMLElement | null ?? el;
             gsap.set(el, { opacity: 0, pointerEvents: 'none' });
-            // Dans le pied de page : tout en bas de la page. Ailleurs (page Contact) : dès que la carte est visible.
-            const end = !!el.closest('footer');
-            ScrollTrigger.create({
-              ...(end ? { start: () => Math.max(0, ScrollTrigger.maxScroll(window) - 2) } : { trigger: el, start: 'top 98%' }),
-              once: true,
-              onEnter: () => {
-                const tl = gsap.timeline();
-                tl.set(el, { opacity: 1, pointerEvents: 'auto' });
-                tl.fromTo(el, { scale: 0 }, { scale: 1, transformOrigin: 'left bottom', duration: 0.6, ease: 'pop', clearProps: 'transform,scale,translate,rotate,opacity,pointerEvents' });
-                tl.fromTo(txt, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none', clearProps: 'opacity' }, 0.5);
-                tl.fromTo(txt, { y: 10 }, { y: 0, duration: 0.5, ease: 'pop', clearProps: 'transform,translate' }, 0.5);
-              },
-            });
+            let shown = false;
+            const show = () => {
+              if (shown) return; shown = true;
+              const tl = gsap.timeline();
+              tl.set(el, { opacity: 1, pointerEvents: 'auto' });
+              tl.fromTo(el, { scale: 0 }, { scale: 1, transformOrigin: 'left bottom', duration: 0.6, ease: 'pop', clearProps: 'transform,scale,translate,rotate' });
+              tl.fromTo(txt, { y: 10 }, { y: 0, duration: 0.5, ease, clearProps: 'transform,translate' }, 0.5);
+              tl.fromTo(txt, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none', clearProps: 'opacity' }, 0.5);
+              if (thumb) tl.fromTo(thumb, { borderRadius: '1.5rem', scale: 0.95 }, { borderRadius: '0.125rem', scale: 1, duration: 0.5, ease, clearProps: 'borderRadius,transform,scale' }, 0.5);
+            };
+            const hide = () => { if (!shown) return; shown = false; gsap.killTweensOf([el, ...Array.from(txt), ...(thumb ? [thumb] : [])]); gsap.set(el, { opacity: 0, pointerEvents: 'none' }); };
+            if (el.closest('footer')) {
+              ScrollTrigger.create({ trigger: box, start: 'bottom-=40px bottom', onEnter: show });
+              ScrollTrigger.create({ trigger: box, start: 'top bottom', onLeaveBack: hide });
+            } else {
+              ScrollTrigger.create({ trigger: el, start: 'top 98%', once: true, onEnter: show });
+            }
           });
           document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((frame) => {
             const m = frame.querySelector('[data-parallax-media]');
