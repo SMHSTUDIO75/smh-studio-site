@@ -13,6 +13,8 @@ const anchors = [...sv.items.map((i) => ({ id: i.id, label: i.name })), { id: 'c
 export function ServicesView() {
   const { route } = useNav();
   const [active, setActive] = useState(0);
+  // Accordéons : un seul ouvert par service (code services-sync.html).
+  const [open, setOpen] = useState<Record<number, number>>({});
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
 
   // Desktop : un service devient actif quand la première ligne de sa phrase atteint le nom collé (356 px du haut, vidéo Koto).
@@ -74,7 +76,9 @@ export function ServicesView() {
               <p className={`${s.intro} t-body c-2`}>{sv.intro}</p>
               <div className={s.visual}>
                 {sv.items.map((it, k) => (
-                  <img key={it.id} src={media(it.img.id)} alt={k === active ? it.img.alt : ''} data-on={k === active} style={{ background: it.img.bg ?? '#202020' }} />
+                  <div key={it.id} className={s.slide} data-pos={k === active ? 'on' : k < active ? 'up' : 'down'}>
+                    <div><img src={media(it.img.id)} alt={k === active ? it.img.alt : ''} style={{ background: it.img.bg ?? '#202020' }} /><i /></div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -89,7 +93,18 @@ export function ServicesView() {
               <div key={it.id} id={it.id} ref={(el) => { blocks.current[k] = el; }} className={s.block} data-on={k === active}>
                 <div className={s.head}><h3 className={`${s.name} t-headline`}>{it.name}</h3>{' '}<p className={`${s.phrase} t-headline`}>{it.text}</p></div>
                 <div className={s.mVisual}><img src={media(it.img.id)} alt={it.img.alt} loading="lazy" style={{ background: it.img.bg ?? '#202020' }} /></div>
-                <ul className={s.list}>{it.list.map((l) => <li key={l} className="t-body">{l}</li>)}</ul>
+                <ul className={s.list}>{it.list.map((l, j) => {
+                  const on = open[k] === j, cid = `acc-${it.id}-${j}`;
+                  return (
+                    <li key={l} className={s.acc} data-open={on}>
+                      <button type="button" className={s.accBtn} aria-expanded={on} aria-controls={cid} onClick={() => setOpen((o) => ({ ...o, [k]: on ? -1 : j }))}>
+                        <span className="t-body">{l}</span>
+                        <span className={s.sign} aria-hidden="true">{on ? '−' : '+'}</span>
+                      </button>
+                      <div id={cid} className={s.accBody} inert={!on}><div><p className="t-body">{sv.details[l]}</p></div></div>
+                    </li>
+                  );
+                })}</ul>
               </div>
             ))}
           </div>
