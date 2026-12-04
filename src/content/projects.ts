@@ -9,11 +9,14 @@ export type Project = {
   coverMobile?: { id: string }; // la maquette mobile utilise une autre image pour CJF
   thumb?: { id: string; bg: string };
   intro?: string; // paragraphe de la Sélection (accueil desktop)
+  // Vignette 40 px de l’étiquette de la Sélection (capture Koto) : image carrée recadrée, ou logo blanc 2:1 posé sur un fond.
+  logo?: { id: string; bg?: string; mark?: boolean };
 };
 
 export const projects: Project[] = [
   {
     slug: 'irestore',
+    logo: { id: 'b29879ac53ab261cb043993cd69420fe' },
     name: 'irestore',
     summary: 'Le rebranding d’un réparateur orléanais',
     year: '2025',
@@ -25,6 +28,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cercle-jules-ferry',
+    logo: { id: '1736b99ffd30f02f1ded447f5b4175f9' },
     name: 'Cercle Jules Ferry',
     summary: 'Le rebranding d’un club de football',
     year: '2023',
@@ -36,6 +40,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'kilira',
+    logo: { id: '9e1cc7c77854370c549a7bd464f2615e', bg: '#2c3753', mark: true },
     name: 'Kilira',
     summary: 'L’identité d’une marque de livres d’occasion',
     year: '2023',

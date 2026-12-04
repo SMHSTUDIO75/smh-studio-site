@@ -115,6 +115,7 @@ export function HomeView() {
           </span></p>
           <p key={`t-${cur.slug}`} className={`${s.panelText} ${s.fade} t-small`}>{cur.intro ?? cur.summary}</p>
           <div key={`m-${cur.slug}`} className={`${s.panelMini} ${s.fade}`}>
+            {cur.logo && <span className={s.panelLogo} data-mark={cur.logo.mark || undefined} style={{ background: cur.logo.bg }}><img src={media(cur.logo.id)} alt="" /></span>}
             <div className={s.panelMeta}>
               <span className="t-small">{cur.summary}</span>
               <span className="t-over-s c-2">{[cur.year, cur.sector].filter(Boolean).join(', ')}</span>
