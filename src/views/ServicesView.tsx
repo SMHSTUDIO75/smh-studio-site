@@ -26,7 +26,7 @@ export function ServicesView() {
     const fit = () => {
       const last = blocks.current[blocks.current.length - 1]?.querySelector('p');
       if (!m.offsetParent || !last) { col.style.height = ''; return; }
-      col.style.height = `${last.getBoundingClientRect().top - col.getBoundingClientRect().top + m.offsetHeight}px`;
+      col.style.height = `${last.getBoundingClientRect().top - col.getBoundingClientRect().top + ((m.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)}px`;
     };
     fit();
     const ro = new ResizeObserver(fit);

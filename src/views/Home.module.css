@@ -52,13 +52,14 @@
   .sel { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; align-items: start; }
   .selTitleM, .cap { display: none; }
   .panel { display: block; grid-column: 1 / span 6; position: sticky; top: 0; height: 100vh; min-height: 40rem; }
-  .panelTitle { position: absolute; top: 30%; left: 0.75rem; right: 0; margin: 0; }
-  .panelName { display: block; overflow: hidden; color: var(--c-text-secondary); }
-  .panelName { display: grid; }
+  /* « Sélection » et la première carte arrivent ensemble, alignés (capture Koto : haut de l'image à 28,5 % de l'écran) ;
+     le titre se fige ensuite à cette hauteur pendant que les cartes continuent. */
+  .panelTitle { position: absolute; top: calc(var(--sel-top) + 0.5rem); left: 0.75rem; right: 0; margin: 0; }
+  /* Masque du nom : marge basse pour les jambages, sorties à ±130 % pour qu'aucun reste de lettre ne dépasse. */
+  .panelName { display: grid; overflow: hidden; padding-bottom: 0.2em; margin-bottom: -0.2em; color: var(--c-text-secondary); }
   .panelName > span { grid-area: 1 / 1; display: block; animation: sel-name 333ms var(--ease-quiet) 133ms both; }
   .panelName > span[data-out='true'] { animation: sel-name-out 133ms var(--ease-quiet-exit) both; }
   .fade { animation: sel-fade 167ms linear 333ms both; }
-  .sel[data-morph='true'] .panel { opacity: var(--sp, 1); }
   .sel[data-morph='true'] .card { transition: opacity var(--duration-500) linear; }
   .panelText { position: absolute; bottom: 7rem; left: 0.75rem; width: 21.125rem; margin: 0; color: var(--c-text-secondary); }
   .panelMini { position: absolute; bottom: 1.5rem; left: 0.75rem; display: flex; align-items: center; gap: 1rem; }
@@ -67,7 +68,8 @@
   .panelLogo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-xs); background: var(--c-darkest-grey, #141414); overflow: hidden; }
   .panelLogo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .panelLogo[data-mark] img { width: 160%; height: auto; max-width: none; flex-shrink: 0; aspect-ratio: 2 / 1; object-fit: contain; filter: brightness(10); }
-  .cards { grid-column: 7 / span 10; gap: 0.75rem; margin: 0; }
+  .sel { --sel-top: 28.5vh; }
+  .cards { grid-column: 7 / span 10; gap: 0.75rem; margin: 0; padding-top: var(--sel-top); }
   .card { transition: opacity var(--duration-500) linear; }
   .card[data-dim='true'] { opacity: 0.2; }
   .cardImg { aspect-ratio: auto; height: 30.8125rem; }
@@ -132,7 +134,7 @@
   .rowText { display: block; }
 }
 
-@keyframes sel-name { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes sel-name-out { from { transform: none; } to { transform: translateY(-100%); } }
+@keyframes sel-name { from { transform: translateY(130%); } to { transform: none; } }
+@keyframes sel-name-out { from { transform: none; } to { transform: translateY(-130%); } }
 @keyframes sel-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panelName > span, .fade { animation: none; } .panelName > span[data-out='true'] { display: none; } }

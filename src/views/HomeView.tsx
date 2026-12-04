@@ -24,7 +24,7 @@ export function HomeView() {
   const [morph, setMorph] = useState(false);
 
   // Vidéo plein écran qui se réduit en bandeau (Koto) et panneau Sélection lié au défilement.
-  // --p : 0 plein écran → 1 bandeau ; --sp : opacité du panneau (0 quand la section est à mi-écran, 1 au quart).
+  // --p : 0 plein écran → 1 bandeau. Le panneau Sélection n'a plus de fondu : son titre arrive aligné avec la première carte.
   useEffect(() => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setMorph(true); }, []);
   useEffect(() => {
     if (!morph) return;
@@ -33,15 +33,11 @@ export function HomeView() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const w = wrap.current, sel = selRef.current;
+      const w = wrap.current;
       if (w) {
         const d = w.offsetHeight - innerHeight;
         const p = d > 0 ? Math.min(1, Math.max(0, -w.getBoundingClientRect().top / d)) : 1;
         w.style.setProperty('--p', p.toFixed(4));
-      }
-      if (sel) {
-        const top = sel.getBoundingClientRect().top;
-        sel.style.setProperty('--sp', Math.min(1, Math.max(0, (innerHeight * 0.5 - top) / (innerHeight * 0.25))).toFixed(3));
       }
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(update); };
