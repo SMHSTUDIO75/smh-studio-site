@@ -110,7 +110,7 @@ export function HomeView() {
 
       <section ref={selRef} aria-labelledby="h-selection" className={s.sel} data-morph={morph}>
         <div className={s.selHeadM}>
-          <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
+          <h2 id="h-selection" className={`${s.selTitleM} t-sec`} data-static-mobile>{home.selection.title}</h2>
           {/* Mobile et tablette : lien texte équivalent au bloc « Tous les projets », même transition. */}
           <Link href="/work/" className={`${s.allM} brk t-over c-2`} data-cover><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></Link>
         </div>

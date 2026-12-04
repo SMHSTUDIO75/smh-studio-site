@@ -36,6 +36,8 @@ export function Motion() {
         ctx = gsap.context(() => {
           document.querySelectorAll<HTMLElement>(LINES).forEach((el) => {
             if (el.closest('[data-reveal-skip]')) return;
+            // Mobile : titre marqué data-static-mobile (« Sélection » de l'accueil) affiché sans apparition. Tablette et desktop inchangés.
+            if (innerWidth < 834 && el.closest('[data-static-mobile]')) return;
             const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'rv-line' });
             splits.push(split);
             const tw = gsap.from(split.lines, { yPercent: 100, duration: 0.9, ease: EASE.quiet, stagger: 0.08, paused: true });
