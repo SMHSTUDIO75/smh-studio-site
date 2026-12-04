@@ -57,8 +57,9 @@
 
 @media (min-width: 1194px) {
   .open { display: flex; height: 37.5rem; gap: 0; padding: 17.5rem 0 2.5rem; }
-  /* Titre de section (title-component.html) : titre blanc puis sous-titre gris, l'un sous l'autre, sur 7 colonnes. */
-  .openTop { width: calc((100% + 0.5rem) * 7 / 16 - 0.5rem); padding-left: 0.75rem; }
+  .openTop { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; }
+  .openTop h1 { grid-column: span 7; padding-left: 0.75rem; }
+  .openTop p { grid-column: span 7; }
   .goto { margin-top: auto; margin-left: calc((100% + 0.5rem) * 7 / 16); padding: 0 0.5rem; height: 1.125rem; }
   .values .rule, .places .rule { margin: 0 0.75rem; }
   .kickerWrap { padding: 1.5rem 0 8.5rem 0.75rem; }

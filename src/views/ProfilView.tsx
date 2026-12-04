@@ -27,7 +27,7 @@ export function ProfilView() {
       <section id="valeurs" aria-labelledby="h-valeurs" className={s.values}>
         <div className={s.rule} />
         <div className={s.kickerWrap}><div className={s.kicker}><h2 id="h-valeurs" className="t-over">{p.values.kicker[0]}</h2><p className="t-over c-2">{p.values.kicker[1]}</p></div></div>
-        <p className={`${s.statement} t-sec c-2`} data-reveal="off"><span className="c-1 block">{p.values.strong}</span>{p.values.text}</p>
+        <p className={`${s.statement} t-sec c-2`} data-reveal="off"><span className="c-1">{p.values.strong}</span> {p.values.text}</p>
         <ul className={s.valueGrid} data-reveal="fade-list" data-reveal-skip>
           {p.values.items.map((v) => (
             <li key={v.title}>
@@ -50,7 +50,7 @@ export function ProfilView() {
       <section id="localisation" aria-labelledby="h-loc" className={s.places}>
         <div className={s.rule} />
         <div className={s.kickerWrap}><div className={s.kicker}><h2 id="h-loc" className="t-over">{p.places.kicker[0]}</h2><p className="t-over c-2">{p.places.kicker[1]}</p></div></div>
-        <p className={`${s.statement} t-sec c-2`} data-reveal="off"><span className="c-1 block">{p.places.strong}</span>{p.places.text}</p>
+        <p className={`${s.statement} ${s.wide} t-sec c-2`} data-reveal="off"><span className="c-1">{p.places.strong}</span> {p.places.text}</p>
         <ul className={s.placeGrid}>
           {p.places.items.map((c) => (
             <li key={c.city}>

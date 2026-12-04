@@ -8,7 +8,7 @@ export const profil = {
   // Section Valeurs (about-values.html) : étiquette, grande phrase en deux tons, trois cartes courtes. Textes à valider par Nour.
   values: {
     kicker: ['Valeurs', 'Ma façon de travailler'],
-    strong: 'Ce qui guide chaque projet',
+    strong: 'Ce qui guide chaque projet.',
     text: 'Trois principes qui définissent ma façon de travailler avec chaque client.',
     items: [
       { title: 'Vision', text: 'Voir plus loin que le brief. Une direction claire, posée avant de dessiner.', img: { id: 'b4fbee962c3ed3c4f792974b5f18b06a', alt: 'Gravure en noir et blanc, cercles concentriques autour d’un point central' } },
@@ -23,7 +23,7 @@ export const profil = {
   },
   places: {
     kicker: ['Localisation', '(3)'],
-    strong: 'Trois villes',
+    strong: 'Trois villes.',
     text: 'De Paris à Montpellier, en passant par Lyon.',
     items: [
       { city: 'Paris', country: 'France', img: { id: '8f2c6618dc4c06c5d059cc278e72ea3a', alt: 'La tour Eiffel et Paris vus d’en haut, en noir et blanc', pos: '85% 50%' } },
