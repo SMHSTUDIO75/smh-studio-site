@@ -1,19 +1,17 @@
 'use client';
-// Ouverture d'un projet, relevée image par image sur deux enregistrements Koto (60 i/s) :
-// 1. 0 → 0,95 s : un panneau noir monte depuis le bas et recouvre la page (courbe ajustée sur les
-//    relevés : cubic-bezier(0.45, 0, 0.2, 1)) ; l'en-tête reste visible.
-// 2. La ligne d'information est dans le panneau : elle se découvre avec lui et remonte doucement
-//    (5 % d'écran, 1 s). Compteur « 000% » → « 100% » de 0,25 à 1,2 s ; nom du projet ; résumé à droite.
-// 3. 1,4 s (ou dès que la couverture est chargée, si c'est plus tard) : le panneau et sa ligne montent
-//    d'un écran pendant que la page projet arrive du bas, d'un seul mouvement (0,85 s,
-//    cubic-bezier(0.5, 0, 0.45, 1)).
-// 4. 0,5 s après le début de ce mouvement, le sommaire de gauche apparaît en fondu (0,6 s).
-// Fluidité : la page est rendue pendant que l'écran est noir et immobile ; les deux mouvements
-// (transform seulement) passent par l'API Web Animations, jouée par le compositeur, à l'abri d'un
-// fil principal occupé par le rendu ou le décodage des images.
-// Désactivé si « réduire les animations » est actif : la navigation est alors directe.
+// Rideau de passage (code de référence « overlay transition » fourni ; même famille que les relevés vidéo Koto) :
+// 1. 0 → 1 s : un panneau noir monte depuis le bas (cubic-bezier(0.55, 0, 0.15, 1)) ; son contenu est révélé, pas
+//    étiré. La ligne d'information monte de 100 px (cubic-bezier(0.4, 0, 0.2, 1)) : compteur « 000% » → « 100% »
+//    (1 s, power1.out, à partir de 0,367 s, puis il passe en blanc), titre, et sous-titre à droite (desktop) ou
+//    dessous (mobile, tablette).
+// 2. Écran couvert : la nouvelle page est rendue dessous, écran noir immobile.
+// 3. 0,283 s plus tard : le panneau part vers le haut pendant que la page arrive du bas, d'un seul mouvement
+//    (1 s, cubic-bezier(0.65, 0, 0.45, 1)). La colonne de gauche apparaît en fondu (0,617 s, après 0,617 s).
+// Utilisé pour ouvrir un projet depuis Work (et Services), et pour le bloc « Tous les projets » de l'accueil.
+// Les mouvements passent par l'API Web Animations (compositeur). Rien si « réduire les animations » est actif.
 import { useEffect } from 'react';
 import { projectBySlug } from '@/content/projects';
+import { work } from '@/content/work';
 import { initGsap, reducedMotion, ScrollTrigger } from '@/lib/motion';
 import { setNavigationInterceptor, useNav } from '@/lib/router';
 import { resolve } from '@/lib/routes';
@@ -21,19 +19,19 @@ import s from './ProjectTransition.module.css';
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 
-/** Attend que la vue du projet soit dans le DOM et que sa couverture soit décodée (4 s au plus). */
-async function pageReady(slug: string) {
+/** Attend que la vue d'arrivée soit dans le DOM et, pour un projet, que sa couverture soit décodée (4 s au plus). */
+async function pageReady(selector: string) {
   const t0 = performance.now();
-  let article: HTMLElement | null = null;
-  while (!article && performance.now() - t0 < 4000) {
-    article = document.querySelector<HTMLElement>(`main [data-project="${slug}"]`);
-    if (!article) await new Promise((r) => requestAnimationFrame(r));
+  let view: HTMLElement | null = null;
+  while (!view && performance.now() - t0 < 4000) {
+    view = document.querySelector<HTMLElement>(`main ${selector}`);
+    if (!view) await new Promise((r) => requestAnimationFrame(r));
   }
-  const img = article?.querySelector<HTMLImageElement>('[data-cover] img');
+  const img = view?.querySelector<HTMLImageElement>('[data-cover] img');
   if (img && !img.complete) {
     await Promise.race([new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }), wait(4000 - (performance.now() - t0))]);
   }
-  return article;
+  return view;
 }
 
 export function ProjectTransition() {
@@ -55,11 +53,20 @@ export function ProjectTransition() {
       const to = resolve(href);
       if (document.documentElement.dataset.ptx === 'hero') return go(); // carte « à suivre » : sa propre transition
       if (busy) return;
-      if (to.key !== 'project' || !to.slug || reducedMotion() || to.path === route.path) return go();
-      busy = true;
-      const src = last && performance.now() - last.t < 600 && last.el.hasAttribute('data-fly') ? last.el.querySelector('img') : null;
+      const from = last && performance.now() - last.t < 600 ? last.el : null;
       last = null;
-      (src ? fly(to.slug, src, go) : run(to.slug, go)).finally(() => { busy = false; });
+      if (reducedMotion() || to.path === route.path) return go();
+      // Lien marqué data-cover (bloc « Tous les projets ») : rideau vers Work.
+      if (to.key === 'work' && from?.hasAttribute('data-cover')) {
+        busy = true;
+        run({ title: 'Work', sub: work.subtitle, selector: '[data-view="work"]' }, go).finally(() => { busy = false; });
+        return;
+      }
+      if (to.key !== 'project' || !to.slug) return go();
+      busy = true;
+      const p = projectBySlug(to.slug)!;
+      const src = from?.hasAttribute('data-fly') ? from.querySelector('img') : null;
+      (src ? fly(to.slug, src, go) : run({ title: p.name, sub: p.summary, selector: `[data-project="${to.slug}"]` }, go)).finally(() => { busy = false; });
     });
     return () => setNavigationInterceptor(null);
   }, [route.path]);
@@ -69,55 +76,54 @@ export function ProjectTransition() {
 
 let last: { el: HTMLAnchorElement; t: number } | null = null;
 
-const COVER = { duration: 950, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' };
-const ENTER = { duration: 850, easing: 'cubic-bezier(0.5, 0, 0.45, 1)' };
-const ENTER_AT = 1400;
+const COVER = { duration: 1000, easing: 'cubic-bezier(0.55, 0, 0.15, 1)' };
+const LIFT = { duration: 1000, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
+const LEAVE = { duration: 1000, easing: 'cubic-bezier(0.65, 0, 0.45, 1)' };
+const LEAVE_DELAY = 283;
 
-async function run(slug: string, go: () => void) {
+async function run(label: { title: string; sub: string; selector: string }, go: () => void) {
   const gsap = initGsap();
-  const p = projectBySlug(slug)!;
   const root = document.documentElement;
-  const t0 = performance.now();
 
   const el = document.createElement('div');
   el.className = s.ptx;
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<div class="${s.panel}"><div class="${s.line} t-over">`
-    + `<span class="${s.pct}">000%</span><span class="${s.name}"></span>`
-    + `<span class="${s.sum}"></span></div></div>`;
-  el.querySelector(`.${s.name}`)!.textContent = p.name;
-  el.querySelector(`.${s.sum}`)!.textContent = p.summary;
+  el.innerHTML = `<div class="${s.panel}"><div class="${s.frame}"><div class="${s.line} t-over">`
+    + `<span class="${s.pct}">000%</span><span class="${s.labels}"><span class="${s.name}"></span>`
+    + `<span class="${s.sum}"></span></span></div></div></div>`;
+  el.querySelector(`.${s.name}`)!.textContent = label.title;
+  el.querySelector(`.${s.sum}`)!.textContent = label.sub;
   document.body.appendChild(el);
   const panel = el.firstElementChild as HTMLElement;
-  const line = panel.firstElementChild as HTMLElement;
+  const line = el.querySelector<HTMLElement>(`.${s.line}`)!;
   const pct = el.querySelector<HTMLElement>(`.${s.pct}`)!;
   root.dataset.ptx = 'cover';
 
-  // 1 et 2 : recouvrement, ligne qui remonte, compteur.
+  // 1 : recouvrement, ligne qui monte de 100 px, compteur puis passage en blanc.
   const cover = panel.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { ...COVER, fill: 'forwards' });
-  line.animate([{ transform: 'translate3d(0, 5vh, 0)' }, { transform: 'translate3d(0, 0, 0)' }], { duration: 1000, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'forwards' });
+  line.animate([{ transform: 'translate3d(0, 100px, 0)' }, { transform: 'translate3d(0, 0, 0)' }], LIFT);
   const count = { v: 0 };
-  gsap.to(count, { v: 100, duration: 0.95, delay: 0.25, ease: 'power1.out', onUpdate: () => { pct.textContent = `${String(Math.round(count.v)).padStart(3, '0')}%`; } });
+  gsap.timeline({ delay: 0.367 })
+    .to(count, { v: 100, duration: 1, ease: 'power1.out', onUpdate: () => { pct.textContent = `${String(Math.floor(count.v)).padStart(3, '0')}%`; } })
+    .to(pct, { color: '#fff', duration: 0.167, ease: 'none' });
 
-  // La nouvelle page n'est rendue qu'une fois l'écran entièrement noir : aucun à-coup pendant la montée.
+  // 2 : la nouvelle page est rendue une fois l'écran entièrement noir.
   await cover.finished;
   go();
-  const article = await pageReady(slug);
-  await wait(Math.max(0, ENTER_AT - (performance.now() - t0)));
-  // Deux images pour que la page soit peinte avant de bouger.
+  const view = await pageReady(label.selector);
+  await wait(LEAVE_DELAY);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-  // 3 : le panneau et sa ligne montent d'un écran, la page arrive du bas, d'un seul mouvement.
+  // 3 : le panneau part en haut, la page arrive du bas, d'un seul mouvement ; colonne de gauche en fondu.
   window.scrollTo(0, 0);
   root.dataset.ptx = 'enter';
   const main = document.getElementById('contenu');
-  const aside = article?.querySelector<HTMLElement>('aside');
+  const aside = view?.querySelector<HTMLElement>('aside');
   if (aside) aside.style.opacity = '0';
   if (main) main.style.willChange = 'transform';
-  const moves = [panel.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, -100%, 0)' }], { ...ENTER, fill: 'forwards' })];
-  if (main) moves.push(main.animate([{ transform: 'translate3d(0, 100vh, 0)' }, { transform: 'translate3d(0, 0, 0)' }], ENTER));
-  // 4 : le sommaire en fondu.
-  const fade = aside?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 500, easing: 'linear', fill: 'forwards' });
+  const moves = [panel.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, -100%, 0)' }], { ...LEAVE, fill: 'forwards' })];
+  if (main) moves.push(main.animate([{ transform: 'translate3d(0, 100vh, 0)' }, { transform: 'translate3d(0, 0, 0)' }], LEAVE));
+  const fade = aside?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 617, delay: 617, easing: 'linear', fill: 'forwards' });
   await Promise.all(moves.map((a) => a.finished));
   el.remove();
   if (main) main.style.willChange = '';
@@ -181,7 +187,7 @@ export async function heroToProject(opts: { card: HTMLElement; media: HTMLElemen
 
   // La page suivante s'affiche sous le média, qui disparaît une fois la vraie couverture peinte.
   opts.navigate();
-  const article = await pageReady(opts.slug);
+  const article = await pageReady(`[data-project="${opts.slug}"]`);
   window.scrollTo(0, 0);
   const aside = article?.querySelector<HTMLElement>('aside');
   aside?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'linear' });
@@ -221,7 +227,7 @@ async function fly(slug: string, from: HTMLImageElement, go: () => void) {
   ], { duration: 1000, easing: IN_OUT }).finished;
 
   go();
-  const article = await pageReady(slug);
+  const article = await pageReady(`[data-project="${slug}"]`);
   window.scrollTo(0, 0);
   const fade = (sel: string, delay: number) => article?.querySelectorAll<HTMLElement>(sel).forEach((n) =>
     n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 667, delay, easing: 'linear', fill: 'backwards' }));

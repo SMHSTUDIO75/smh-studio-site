@@ -1,18 +1,18 @@
 /* Panneau d'ouverture d'un projet : sous l'en-tête (qui reste visible, comme chez Koto), au-dessus de la page. */
 .ptx { position: fixed; inset: 0; z-index: 39; pointer-events: auto; overflow: hidden; }
-.panel { position: absolute; inset: 0; background: var(--c-black); clip-path: inset(100% 0 0 0); will-change: transform; }
-.line { position: absolute; top: 50%; left: 0; right: 0; display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; margin-top: -0.5em; padding: 0 1rem; }
-.pct { color: var(--c-text-tertiary); }
-.name { color: var(--c-white); }
-.sum { display: none; }
-.sum { color: var(--c-text-secondary); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel { position: absolute; inset: 0; background: #000; clip-path: inset(100% 0 0 0); will-change: transform; }
+/* Cadre à 8 px des bords, arrondi 4 px : la ligne y est rognée en montant. */
+.frame { position: absolute; inset: 0.5rem; overflow: hidden; border-radius: var(--radius-sm); }
+.line { position: absolute; top: 50%; left: 0; right: 0; display: flex; align-items: center; margin-top: -0.5em; padding: 0 1.75rem 0 2rem; color: var(--c-white); }
+.pct { width: 5.8125rem; flex-shrink: 0; white-space: nowrap; color: var(--c-text-secondary); }
+.labels { position: relative; flex: 1; min-width: 0; }
+.name { display: block; }
+.sum { position: absolute; top: 100%; left: 0; width: 100%; padding-top: 0.5rem; opacity: 0.5; }
 
-@media (min-width: 834px) {
-  .line { grid-template-columns: 5.25rem auto 1fr; padding: 0 1.5rem 0 1.75rem; }
-  .sum { display: block; }
-}
 @media (min-width: 1194px) {
-  .line { grid-template-columns: 5.75rem auto 1fr; padding: 0 2.25rem 0 2.5rem; }
+  .labels { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .name { flex-grow: 1; white-space: nowrap; }
+  .sum { position: relative; top: auto; width: auto; padding-top: 0; text-align: right; white-space: nowrap; }
 }
 
 /* Média « à suivre » agrandi jusqu'à la place de la couverture du projet suivant. */

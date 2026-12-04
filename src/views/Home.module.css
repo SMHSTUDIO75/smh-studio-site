@@ -49,10 +49,13 @@
 .capArrow { position: absolute; top: 5px; right: 0; color: var(--c-text-secondary); transition: color var(--duration-167) linear; }
 .card:hover .capArrow { color: var(--c-white); }
 .panel, .allCard { display: none; }
+.selHeadM { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.allM { display: flex; gap: 4px; flex-shrink: 0; transition: color var(--duration-167) linear; }
+.allM:hover { color: var(--c-white); }
 @media (min-width: 834px) { .cardImg { aspect-ratio: 16 / 9; border-radius: var(--radius-md); } }
 @media (min-width: 1194px) {
   .sel { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); column-gap: 0.5rem; align-items: start; }
-  .selTitleM, .cap { display: none; }
+  .selHeadM, .cap { display: none; }
   .panel { display: block; grid-column: 1 / span 6; position: sticky; top: 0; height: 100vh; min-height: 40rem; }
   /* « Sélection » et la première carte arrivent ensemble, alignés (capture Koto : haut de l'image à 28,5 % de l'écran) ;
      le titre se fige ensuite à cette hauteur pendant que les cartes continuent. Tout le bloc apparaît en fondu lié au scroll. */

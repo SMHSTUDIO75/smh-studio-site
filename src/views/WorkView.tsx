@@ -14,7 +14,7 @@ export function WorkView() {
   const cols = [items.filter((x) => x.i % 2 === 0), items.filter((x) => x.i % 2 === 1)];
 
   return (
-    <div className={s.page}>
+    <div className={s.page} data-view="work">
       <aside className={s.aside} aria-label="Présentation">
         <div className={s.head}>
           <h1 className="t-title">{work.title}</h1>

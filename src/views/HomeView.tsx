@@ -120,7 +120,11 @@ export function HomeView() {
       </section>
 
       <section ref={selRef} aria-labelledby="h-selection" className={s.sel} data-morph={morph}>
-        <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
+        <div className={s.selHeadM}>
+          <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
+          {/* Mobile et tablette : lien texte équivalent au bloc « Tous les projets », même transition. */}
+          <Link href="/work/" className={`${s.allM} t-over c-2`} data-cover><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></Link>
+        </div>
         <div ref={panelRef} className={s.panel} aria-hidden="true">
           {/* Nom qui roule : les projets passés attendent en haut, les suivants en bas, l'actif au centre. */}
           <p className={`${s.panelTitle} t-sec`} data-left-fade>{home.selection.title}<span className={s.panelName}>
@@ -158,7 +162,7 @@ export function HomeView() {
               </Link>
             </li>
           ))}
-          <li><Link href="/work/" className={`${s.allCard} t-over`} aria-label="Voir tous les projets"><span className="bracket"><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></span></Link></li>
+          <li><Link href="/work/" className={`${s.allCard} t-over`} aria-label="Voir tous les projets" data-cover><span className="bracket"><span aria-hidden="true">[</span><span>{home.selection.all}</span><span aria-hidden="true">]</span></span></Link></li>
         </ul>
       </section>
 
