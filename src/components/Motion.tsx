@@ -12,7 +12,8 @@ import { EASE, initGsap, motionLevel, reducedMotion, ScrollTrigger, SplitText } 
 // (jouée en entrant par le bas, remise à zéro en ressortant par le bas).
 const REPLAY = 'play none none reset';
 
-const LINES = 'main .t-sec:not([data-reveal=off]), main [data-reveal=lines]';
+// Titres de section (title-component.html) : statiques, comme sur Profil. Le découpage en lignes reste disponible via data-reveal=lines.
+const LINES = 'main [data-reveal=lines]';
 const MEDIA = 'main img:not([data-reveal=off]):not([aria-hidden=true] img)';
 
 export function Motion() {
