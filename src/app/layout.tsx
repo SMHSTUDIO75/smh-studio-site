@@ -6,7 +6,6 @@ import { Header } from '@/components/Header';
 import { RouterProvider } from "@/lib/router";
 import { SkipLink } from "@/components/SkipLink";
 import { Motion } from "@/components/Motion";
-import { PageCurtain } from "@/components/PageCurtain";
 import { ProjectTransition } from "@/components/ProjectTransition";
 import { Cursor } from "@/components/Cursor";
 import '@/styles/globals.css';
@@ -38,7 +37,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="contenu" tabIndex={-1}>{children}</main>
           <Footer />
           <Motion />
-          <PageCurtain />
           <ProjectTransition />
           <Cursor />
         </RouterProvider>

@@ -28,7 +28,15 @@ export function Header() {
   const scrolled = !isHome || past;
   const current = (href: string) => (route.path === href ? 'page' : undefined);
 
-  useEffect(() => { setMenu(false); setWidgets(false); }, [route.path]);
+  // Changement de page : menu et widgets se ferment d'un coup, sans animation de sortie (data-jump coupe les transitions
+  // de l'en-tête le temps d'une image ; touched=false évite l'animation de fermeture du panneau widgets).
+  const [jump, setJump] = useState(false);
+  useEffect(() => {
+    setMenu(false); setWidgets(false); setTouched(false); setJump(true);
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setJump(false)); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [route.path]);
 
   // Accueil : état « défilé » au tiers de la hauteur d'écran (script du prototype).
   useEffect(() => {
@@ -67,6 +75,7 @@ export function Header() {
         data-wout={!widgets && touched}
         data-wide={route.key === 'work' || isProject}
         data-home={isHome}
+        data-jump={jump || undefined}
       >
         {/* Mobile : page projet = carré noir de retour seul (décision validée). */}
         {isProject ? (
