@@ -1,5 +1,5 @@
 /* Contact (planches Contact*, ContactErreur*, ContactEnvoye*). Champs : composant Field du design system. */
-.page { padding: 0 1rem 3rem; }
+.page { padding: 0 1rem calc(3rem + env(safe-area-inset-bottom, 0px)); }
 .side { padding-top: 7.625rem; }
 .rows { margin-top: 4.5rem; }
 .row { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem 0 2.25rem; border-top: 1px solid var(--c-border-subtle); }

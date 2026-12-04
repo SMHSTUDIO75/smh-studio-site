@@ -1,4 +1,4 @@
-.footer { padding: 0 var(--l-page-margin) var(--l-page-margin); }
+.footer { padding: 0 var(--l-page-margin) var(--l-page-end); }
 .cardBase { display: block; width: 100%; padding: 0; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; position: relative; overflow: hidden; border-radius: var(--radius-md); background: var(--c-darkest-grey); }
 .card { position: relative; width: 100%; aspect-ratio: 343 / 206; }
 .cardFill { position: absolute; inset: 0; height: 100%; }
@@ -11,8 +11,8 @@
 .footer .legal { display: none; }
 @media (min-width: 834px) { .card { aspect-ratio: 802 / 481; } }
 @media (min-width: 1194px) {
-  .footer { position: relative; height: 6.75rem; padding: 0; }
-  .card { position: absolute; left: 1rem; bottom: 1rem; width: var(--l-sidebar-wide); height: 13.75rem; aspect-ratio: auto; }
+  .footer { position: relative; height: calc(6.75rem + env(safe-area-inset-bottom, 0px)); padding: 0; }
+  .card { position: absolute; left: 1rem; bottom: var(--l-page-end); width: var(--l-sidebar-wide); height: 13.75rem; aspect-ratio: auto; }
   .footer .legal { position: absolute; left: 1rem; right: 1rem; bottom: 2rem; display: grid; align-items: center; height: 1.125rem; color: var(--c-text-tertiary); }
   .copyright { grid-column: 8 / span 3; margin: 0; }
   .links { grid-column: 11 / span 6; display: flex; align-items: center; gap: 2.25rem; padding-right: 0.75rem; }
@@ -26,4 +26,4 @@
   .footer[data-page='contact'] .card { display: block; position: fixed; z-index: 5; }
 }
 /* Profil : le widget Projets remplace la carte studio (comme Koto sur About). */
-@media (min-width: 1194px) { .footer .widget { position: absolute; left: 1rem; bottom: 1rem; width: var(--l-sidebar-open); } }
+@media (min-width: 1194px) { .footer .widget { position: absolute; left: 1rem; bottom: var(--l-page-end); width: var(--l-sidebar-open); } }

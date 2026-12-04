@@ -1,6 +1,9 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import './tokens.css';
 
+/* Marge basse de fin de page : 1rem + la zone de l’indicateur d’accueil iOS (0 ailleurs, viewport-fit=cover). */
+:root { --l-page-end: calc(var(--l-page-margin) + env(safe-area-inset-bottom, 0px)); }
+
 /* Paliers : mobile < 834 ; tablette 834–1193 ; desktop ≥ 1194 ; au-delà de 1728 tout grandit (root-scale). */
 html { font-size: 16px; background: var(--c-bg-page); -webkit-text-size-adjust: 100%; }
 @media (min-width: 1728px) { html { font-size: var(--root-scale); } }
