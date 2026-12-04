@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { contact as c } from '@/content/contact';
 import { site } from '@/content/site';
 import { StudioCard } from '@/components/Footer';
@@ -22,6 +22,35 @@ export function ContactView() {
   const [type, setType] = useState('');
   const form = useRef<HTMLFormElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
+  const rows = useRef<HTMLDivElement>(null);
+
+  // Desktop (vidéo Koto) : en fin de page, le filet de la dernière ligne (Réseaux) vient se caler sur le bas de la phrase
+  // collée. On règle la marge basse des lignes pour que la course s'arrête exactement là.
+  useEffect(() => {
+    const r = rows.current, sd = side.current;
+    if (!r || !sd) return;
+    const fit = () => {
+      if (!matchMedia('(min-width: 1194px)').matches) { r.style.paddingBottom = ''; return; }
+      r.style.paddingBottom = '0px';
+      const last = r.lastElementChild as HTMLElement | null;
+      const title = sd.querySelector('p');
+      const page = sd.parentElement;
+      if (!last || !title || !page) return;
+      const H = innerHeight;
+      const docEnd = document.documentElement.scrollHeight;
+      const pageBottom = page.getBoundingClientRect().bottom + scrollY;
+      const tb = title.getBoundingClientRect().bottom - sd.getBoundingClientRect().top;
+      const lastTop = last.getBoundingClientRect().top + scrollY;
+      const foot = docEnd - pageBottom; // la colonne collée remonte de la hauteur du pied de page en toute fin de course
+      r.style.paddingBottom = `${Math.max(0, H - tb + foot - (docEnd - lastTop))}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+    r.querySelectorAll(':scope > *').forEach((el) => ro.observe(el));
+    addEventListener('resize', fit);
+    return () => { ro.disconnect(); removeEventListener('resize', fit); r.style.paddingBottom = ''; };
+  }, []);
 
   const validate = (fd: FormData): Errors => {
     const e: Errors = {};
@@ -50,12 +79,12 @@ export function ContactView() {
 
   return (
     <div className={s.page}>
-      <div className={s.side}>
+      <div className={s.side} ref={side}>
         <h1 className="t-sec">{c.title}</h1>
         <p className="t-sec c-2">{c.subtitle}</p>
       </div>
 
-      <div className={s.rows}>
+      <div className={s.rows} ref={rows}>
         <div className={s.row}>
           <div className={`${s.rowHead} t-small`}><h2>{c.formRow.title}</h2><p className="c-2">{c.formRow.sub}</p></div>
           <div className={s.rowBody}>
