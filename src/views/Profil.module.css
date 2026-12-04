@@ -83,3 +83,16 @@
   .contact > .kicker { grid-column: span 7; padding: 0 0 4rem 0.75rem; align-self: start; }
   .contact > div:last-child { grid-column: span 7; }
 }
+
+/* Mobile et tablette : même ouverture que Services (= Koto mobile) : titre et phrase d'un seul tenant,
+   (Aller à) au-dessus des liens, bandeau 5:3. */
+@media (max-width: 1193.98px) {
+  .open { height: 31.875rem; gap: 0; padding: 12.5rem 0 0.875rem; }
+  .openTop h1, .openTop p { display: inline; }
+  .openTop h1::after { content: '.'; }
+  .goto { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: auto; }
+  .goto > p { width: auto; }
+  .goto ul { gap: 0.5rem 1rem; }
+  .banner { aspect-ratio: 5 / 3; margin: 1rem 0 4rem; }
+  .bannerMedia { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin-top: 0; }
+}

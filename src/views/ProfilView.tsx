@@ -11,7 +11,7 @@ export function ProfilView() {
     <div className={s.page}>
       <section aria-label="Ouverture" className={s.open}>
         <div className={s.openTop}>
-          <h1 className="t-sec" data-reveal="off">{p.title}</h1>
+          <h1 className="t-sec" data-reveal="off">{p.title}</h1>{' '}
           <p className="t-sec c-2" data-reveal="off">{p.lead}</p>
         </div>
         <div className={s.goto}>
@@ -22,7 +22,7 @@ export function ProfilView() {
         </div>
       </section>
       {/* Bandeau : parallaxe Koto, le média glisse dans son cadre. */}
-      <div className={s.banner} data-parallax="-5,40"><div className={s.bannerMedia} data-parallax-media><img src={media(p.banner.id)} alt={p.banner.alt} /></div></div>
+      <div className={s.banner} data-parallax="-5,40" data-parallax-min="1194"><div className={s.bannerMedia} data-parallax-media><img src={media(p.banner.id)} alt={p.banner.alt} /></div></div>
 
       <section id="valeurs" aria-labelledby="h-valeurs" className={s.values}>
         <div className={s.rule} />
