@@ -200,8 +200,8 @@ export function HomeView() {
                 <h3 className={`${s.rowTitle} t-body`}>{r.title}</h3>
                 <div className={`${s.rowBody} t-body`}>
                   {'text' in r && <p className={s.rowText}>{r.text}</p>}
-                  {'email' in r && <a href={`mailto:${site.email}`}>{site.email.replace('@', '@​')}</a>}
-                  {'socials' in r && site.socials.map((x) => <a key={x.label} href={x.href}>{x.label}</a>)}
+                  {'email' in r && <a href={`mailto:${site.email}`} className="u-link">{site.email.replace('@', '@​')}</a>}
+                  {'socials' in r && site.socials.map((x) => <a key={x.label} href={x.href} className="u-link">{x.label}</a>)}
                 </div>
               </div>
             </div>

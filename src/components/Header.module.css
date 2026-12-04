@@ -95,7 +95,8 @@
 .socIn { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem; }
 .soc h2 { margin: 0; font-size: 9px; line-height: 1; letter-spacing: -0.02em; font-weight: 400; text-transform: uppercase; color: var(--c-text-secondary); }
 .soc ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.soc a { display: block; padding: 3px 0; font-size: 9px; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; color: var(--c-white); transition: color 167ms linear; }
+.soc li { padding: 3px 0; }
+.soc a { display: block; font-size: 9px; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; color: var(--c-white); transition: color 167ms linear; }
 .soc ul:hover a { color: var(--c-text-secondary); }
 .soc ul a:hover { color: var(--c-white); }
 

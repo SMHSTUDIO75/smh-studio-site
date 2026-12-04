@@ -47,7 +47,7 @@ export function Footer() {
       <div className={`${s.legal} grid t-small`}>
         <p className={s.copyright}>{site.copyright}</p>
         <div className={s.links}>
-          {legalNav.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
+          {legalNav.map((n) => <Link key={n.href} href={n.href} className="u-link">{n.label}</Link>)}
           <span className={s.dot} aria-hidden="true" />
         </div>
       </div>

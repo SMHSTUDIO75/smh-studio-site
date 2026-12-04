@@ -96,7 +96,7 @@ export function Header() {
                 <div className={s.lw}>
                   {isProject ? (
                     <span className={`${s.label} ${s.crumb}`}>
-                      <Link href="/work/" className="t-over">Work</Link>
+                      <Link href="/work/" className="t-over u-link">Work</Link>
                       <span className={`${s.crumbName} t-over`}>{route.label}</span>
                     </span>
                   ) : (
@@ -127,7 +127,7 @@ export function Header() {
                       <div className={s.socIn}>
                         <h2>Réseaux</h2>
                         <ul>
-                          {site.socials.map((x) => <li key={x.label}><a href={x.href} title="Lien à fournir" onClick={(e) => e.preventDefault()}>{x.label}</a></li>)}
+                          {site.socials.map((x) => <li key={x.label}><a href={x.href} className="u-link" title="Lien à fournir" onClick={(e) => e.preventDefault()}>{x.label}</a></li>)}
                         </ul>
                       </div>
                     </div>

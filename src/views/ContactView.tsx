@@ -146,8 +146,8 @@ export function ContactView() {
           <div className={`${s.rowBody} ${s.direct}`}>
             <div className={`${s.person} t-small`}><h3>{site.owner}</h3><p className="c-2">{site.role}</p></div>
             <div className={`${s.coords} t-mono`}>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-              <a href={site.phoneHref}>{site.phone}</a>
+              <a href={`mailto:${site.email}`} className="u-link">{site.email}</a>
+              <a href={site.phoneHref} className="u-link">{site.phone}</a>
               <p className="c-2">Paris, France</p>
             </div>
           </div>
@@ -157,7 +157,7 @@ export function ContactView() {
         <div className={`${s.row} ${s.social}`}>
           <div className={`${s.rowHead} t-small`}><h2>{c.socialRow.title}</h2></div>
           <ul className={`${s.rowBody} t-small`}>
-            {site.socials.map((n) => <li key={n.label}><a href={n.href} className="c-2" aria-disabled="true" onClick={(e) => e.preventDefault()} title="Lien à fournir">{n.label}</a></li>)}
+            {site.socials.map((n) => <li key={n.label}><a href={n.href} className="c-2 u-link" aria-disabled="true" onClick={(e) => e.preventDefault()} title="Lien à fournir">{n.label}</a></li>)}
           </ul>
         </div>
       </div>
