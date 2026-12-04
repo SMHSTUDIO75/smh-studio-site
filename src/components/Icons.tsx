@@ -51,3 +51,13 @@ export const DotsOpen = ({ size, className }: P) => (
 export const Turn = ({ size, className }: P) => (
   <svg {...svg(size)} className={className}><path d="M8.4 5.6A3.5 3.5 0 1 1 7.6 2.6" stroke="currentColor" fill="none" /><path d="M8.3 1.2V3.4H6.1" stroke="currentColor" strokeLinecap="square" fill="none" /></svg>
 );
+export const Pause = ({ size, className }: P) => (
+  <svg {...svg(size)} className={className}><path d="M3 1.6 V8.4 M7 1.6 V8.4" stroke="currentColor" strokeWidth="1.2" fill="none" /></svg>
+);
+/** Haut-parleur ; off = barré. */
+export const Sound = ({ size, className, off }: P & { off?: boolean }) => (
+  <svg {...svg(size)} className={className}>
+    <path d="M1.2 3.6 H3 L5.6 1.4 V8.6 L3 6.4 H1.2 Z" fill="currentColor" />
+    {off ? <path d="M7 3.4 L9.4 6.6 M9.4 3.4 L7 6.6" stroke="currentColor" strokeWidth="1" fill="none" /> : <path d="M7.2 3.2 Q8.4 5 7.2 6.8 M8.4 2 Q10.4 5 8.4 8" stroke="currentColor" strokeWidth="0.9" fill="none" />}
+  </svg>
+);

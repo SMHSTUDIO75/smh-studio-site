@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Play } from './Icons';
+import { ArrowUpRight, Close, Play, Sound } from './Icons';
 import s from './Cursor.module.css';
 
 /**
@@ -14,18 +14,19 @@ export function Cursor() {
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1194px) and (hover: hover)');
-    let zone: Element | null = null;
+    let zone: Element | null = null, lastText = '', lastIcon = '';
     const place = (x: number, y: number) => { if (el.current) el.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`; };
     const update = (t: EventTarget | null, x: number, y: number) => {
       const z = mq.matches && t instanceof Element ? t.closest('[data-cursor]') : null;
-      if (z !== zone) {
-        zone = z;
-        setCur(z ? { text: z.getAttribute('data-cursor') || '', icon: z.getAttribute('data-cursor-icon') || 'arrow' } : null);
+      const text = z?.getAttribute('data-cursor') || '', icon = z?.getAttribute('data-cursor-icon') || 'arrow';
+      if (z !== zone || text !== lastText || icon !== lastIcon) {
+        zone = z; lastText = text; lastIcon = icon;
+        setCur(z ? { text, icon } : null);
       }
       if (z) place(x, y);
     };
     const move = (e: PointerEvent) => { if (e.pointerType === 'mouse') update(e.target, e.clientX, e.clientY); };
-    const leave = () => { zone = null; setCur(null); };
+    const leave = () => { zone = null; lastText = ''; setCur(null); };
     // Au défilement, la zone sous le pointeur change sans mouvement de souris.
     let lx = -1, ly = -1;
     const track = (e: PointerEvent) => { lx = e.clientX; ly = e.clientY; };
@@ -36,7 +37,12 @@ export function Cursor() {
     document.documentElement.addEventListener('mouseleave', leave);
     window.addEventListener('blur', leave);
     // Après un clic (ouverture d'un projet, lecteur vidéo), la pastille s'efface jusqu'au prochain mouvement.
-    const click = () => { if (zone) leave(); };
+    // Sur un lien (ouverture d'un projet), la pastille s'efface ; ailleurs (lecteur vidéo), elle se met à jour après le clic.
+    const click = () => {
+      if (!zone) return;
+      if (zone.closest('a')) { leave(); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (lx >= 0) update(document.elementFromPoint(lx, ly), lx, ly); }));
+    };
     window.addEventListener('click', click);
     mq.addEventListener('change', leave);
     return () => {
@@ -54,7 +60,7 @@ export function Cursor() {
     <div ref={el} className={s.cursor} data-on={!!cur} aria-hidden="true">
       <div className={s.pill} data-icon={cur?.icon}>
         <span className="t-over">{cur?.text}</span>
-        <span className={s.ico}>{cur?.icon === 'play' ? <Play /> : <ArrowUpRight />}</span>
+        <span className={s.ico}>{cur?.icon === 'play' ? <Play /> : cur?.icon === 'close' ? <Close /> : cur?.icon === 'sound' ? <Sound /> : cur?.icon === 'sound-off' ? <Sound off /> : <ArrowUpRight />}</span>
       </div>
     </div>
   );

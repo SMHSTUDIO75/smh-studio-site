@@ -86,7 +86,7 @@ export function HomeView() {
         <div ref={wrap} className={s.heroWrap}>
         <div className={s.stage}>
         <div className={s.hero}>
-          <AutoVideo className={s.heroVideo} src={media(home.showreel.id)} paused={paused} />
+          <AutoVideo className={s.heroVideo} src={media(home.showreel.id)} paused={paused || player} />
           <button type="button" className={s.pz} aria-label="Lire la bande démo" tabIndex={-1} onClick={() => setPlayer(true)} data-cursor="Lire" data-cursor-icon="play" />
           <button type="button" className={s.play} aria-label="Lire la bande démo" onClick={() => setPlayer(true)}><Play /></button>
           <h1 className={`${s.h1} t-display`}>{site.name}<span lang="en">{site.tagline}</span></h1>
