@@ -99,5 +99,8 @@
     "NavDesktop",
     "NavMobile"
   ],
-  "note_prototypes": "NavDesktop et NavMobile lus en détail (barre, menu, widgets, lecteur). WidgetsDesktop/WidgetsTablette/NavTablette : non relus, la tablette reprend la mise en page desktop."
+  "note_prototypes": "NavDesktop et NavMobile lus en détail (barre, menu, widgets, lecteur). WidgetsDesktop/WidgetsTablette/NavTablette : non relus, la tablette reprend la mise en page desktop.",
+  "a_faire_en_fin_de_projet": [
+    "Rappeler à l'utilisateur : aligner ou non sur les versions exactes de Koto (Next 15.5, GSAP 3.13, Tailwind 4.1). Décision reportée le 04/12, versions récentes gardées en attendant."
+  ]
 }
