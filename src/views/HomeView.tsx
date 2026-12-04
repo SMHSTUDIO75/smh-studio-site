@@ -141,7 +141,7 @@ export function HomeView() {
         </ul>
       </section>
 
-      <section aria-labelledby="h-services" className={s.svc}>
+      <section aria-labelledby="h-services" className={s.svc} data-reveal-skip>
         <h2 id="h-services" className={`${s.svcHead} t-headline`}>{home.services.title}<span>{home.services.subtitle}</span></h2>
         <div className={s.svcList}>
           {home.services.cards.map((c, i) =>
