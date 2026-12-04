@@ -19,7 +19,7 @@
 
 /* ---------- Mobile ---------- */
 .mOnly { display: contents; }
-.mLogo { position: fixed; top: 1rem; left: 1rem; z-index: 41; display: flex; align-items: center; height: 2.75rem; color: var(--c-white); }
+.mLogo { position: fixed; top: 1rem; left: 1.25rem; z-index: 41; display: flex; align-items: center; height: 2.75rem; color: var(--c-white); }
 .mActions { position: fixed; top: 1rem; right: 1rem; z-index: 41; display: flex; align-items: center; gap: 0.25rem; height: 2.875rem; }
 .mBtn { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-xs); -webkit-backdrop-filter: blur(var(--blur-glass-strong)); backdrop-filter: blur(var(--blur-glass-strong)); color: var(--c-white); }
 .mBtn::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .05); transition: background-color 167ms linear; }
@@ -152,10 +152,3 @@
   .header *, .header *::before { transition-duration: 0ms !important; transition-delay: 0ms !important; }
 }
 
-/* Tablette : les pages ont une marge de 8 px (le texte commence à 16 px). La barre se pose sur ce bord
-   et le logo sur la ligne du texte, pour que les titres de page s'alignent avec la barre. */
-@media (min-width: 834px) and (max-width: 1193.98px) {
-  .bar { left: 0.5rem; }
-  .logo { padding-left: 0.5rem; }
-  .nav { left: 5.125rem; }
-}

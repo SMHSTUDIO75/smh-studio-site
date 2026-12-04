@@ -17,7 +17,8 @@
 @media (min-width: 1194px) {
   .page { display: flex; gap: 1rem; }
   .aside { position: sticky; top: 0; align-self: flex-start; display: flex; flex-direction: column; width: var(--l-sidebar-open); height: 100vh; height: 100svh; flex-shrink: 0; padding: 1rem 0; }
-  .head { padding: 6.75rem 0.75rem 0.75rem; }
+  /* Titre aligné sur « WORK » de la barre (x 96 = 16 + 80). */
+  .head { padding: 6.75rem 0.75rem 0.75rem 5rem; }
   .list { display: none; }
   .aside .feat { display: flex; margin-top: auto; }
 
