@@ -13,9 +13,13 @@
   --ed: cubic-bezier(.18, .06, .3, .98);
 }
 
+/* Apparition au chargement (navbar.html) : fondu linéaire de 1 s après 0,5 s. */
+@keyframes nav-in { from { opacity: 0; } }
+.bar, .nav, .w, .mLogo, .mActions, .back { animation: nav-in 1s linear 0.5s backwards; }
+
 /* ---------- Mobile ---------- */
 .mOnly { display: contents; }
-.mLogo { position: fixed; top: 1rem; left: 1.25rem; z-index: 41; display: flex; align-items: center; height: 2.75rem; color: var(--c-white); }
+.mLogo { position: fixed; top: 1rem; left: 1rem; z-index: 41; display: flex; align-items: center; height: 2.75rem; color: var(--c-white); }
 .mActions { position: fixed; top: 1rem; right: 1rem; z-index: 41; display: flex; align-items: center; gap: 0.25rem; height: 2.875rem; }
 .mBtn { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-xs); -webkit-backdrop-filter: blur(var(--blur-glass-strong)); backdrop-filter: blur(var(--blur-glass-strong)); color: var(--c-white); }
 .mBtn::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .05); transition: background-color 167ms linear; }
@@ -59,18 +63,19 @@
 .crumb a:hover { color: var(--c-white); }
 .crumbName { min-width: 0; color: var(--c-mid-grey); }
 .dotBox { position: relative; flex-shrink: 0; width: 1.5rem; height: 1.5rem; margin-left: auto; }
-.dot { position: absolute; top: 50%; left: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--c-mid-grey); transform: scale(0); transition: transform 333ms var(--ep), background-color 167ms linear; }
+.dot { position: absolute; top: 50%; left: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--c-mid-grey); transform: scale(0); transition: transform 333ms var(--ep) 400ms, background-color 167ms linear; }
 .header[data-scrolled='true'] .dot { transform: scale(1); }
+.header[data-scrolled='false'] .dot { transition-delay: 0ms, 0ms; }
 .bar:hover .dot { background: var(--c-text-secondary); }
-.header[data-menu='true'] .dot { transform: scale(0); }
+.header[data-menu='true'] .dot { transform: scale(0); transition: transform 167ms cubic-bezier(.42, .02, .87, .44), background-color 167ms linear; }
 .line { position: absolute; top: 50%; left: 50%; width: 0; height: 1px; background: var(--c-text-secondary); transform: translate(-50%, -50%); transition: width 167ms var(--eqx); }
-.header[data-menu='true'] .line { width: 10px; }
+.header[data-menu='true'] .line { width: 7px; transition: width 333ms var(--eq) 167ms; }
 .toggle { position: absolute; inset: 0; z-index: 5; display: none; width: 100%; height: 100%; cursor: pointer; }
 .header[data-scrolled='true'] .toggle { display: block; }
 .toggle:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; border-radius: var(--radius-sm); }
 
-.menu { position: relative; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 250ms cubic-bezier(.55, .055, .675, .19); }
-.header[data-menu='true'] .menu { grid-template-rows: 1fr; transition: grid-template-rows 283ms cubic-bezier(.215, .61, .355, 1); }
+.menu { position: relative; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 267ms cubic-bezier(.66, 0, .33, 1) 50ms; }
+.header[data-menu='true'] .menu { grid-template-rows: 1fr; transition: grid-template-rows 233ms var(--eq); }
 .menu > div { min-height: 0; overflow: hidden; }
 .mList { position: relative; visibility: hidden; opacity: 0; transform: translateY(-20px); transition: transform 167ms var(--emo), opacity 167ms linear, visibility 0s linear 167ms; }
 .header[data-menu='true'] .mList { visibility: visible; opacity: 1; transform: translateY(0); transition: transform 283ms var(--ed) 50ms, opacity 283ms linear 50ms; }
@@ -87,7 +92,8 @@
 .ml:focus-visible .pill { clip-path: inset(0 0 round 4px); transition: clip-path 333ms var(--eq); }
 .ml:focus-visible .fill { opacity: 1; transition: opacity 167ms linear; }
 /* Page en cours (vidéo Koto) : pas de fond gris, seulement un point à droite ; le fond n'apparaît qu'au survol. */
-.cur { position: absolute; top: 50%; right: 0.75rem; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--c-white); }
+.cur { position: absolute; top: 50%; right: 0.625rem; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--c-white); transform: scale(0); transition: transform 333ms var(--ep); }
+.header[data-menu='true'] .cur { transform: scale(1); transition-delay: 183ms; }
 .ml:focus-visible .r1 { transform: translateY(-1.25rem); transition: transform 133ms cubic-bezier(.75, 0, .85, 1); }
 .ml:focus-visible .r2 { transform: translateY(0); transition: transform 133ms cubic-bezier(0, 0, 0, 1) 133ms; }
 .ml:focus-visible { outline: none; }
@@ -105,8 +111,13 @@
 .header[data-scrolled='true'] .nav, .header[data-menu='true'] .nav { pointer-events: none; }
 .navIn { display: flex; align-items: center; gap: 2.25rem; height: 3rem; transition: transform 650ms var(--ex); }
 .header[data-scrolled='true'] .navIn { transform: translateX(-15.9375rem); }
-.navIn a { position: relative; top: 1px; color: var(--c-text-nav); transition: color 167ms linear, opacity 167ms linear; }
-.navIn a:hover, .navIn a[aria-current='page'] { color: var(--c-white); }
+.navIn a { position: relative; top: 1px; color: var(--c-text-nav); transition: color 167ms linear, opacity 0ms linear 100ms; }
+.navIn a:nth-child(2) { transition-delay: 0ms, 117ms; }
+.navIn a:nth-child(3) { transition-delay: 0ms, 150ms; }
+.navIn a:nth-child(4) { transition-delay: 0ms, 183ms; }
+.navIn a:nth-child(n+5) { transition-delay: 0ms, 216ms; }
+.navIn a[aria-current='page'] { color: var(--c-white); }
+@media (hover: hover) { .navIn a:hover { color: var(--c-white); } }
 .header[data-scrolled='true'] .navIn a { opacity: 0; }
 
 /* Bouton des widgets : heure de Paris + quatre points qui s'écartent au survol. */
@@ -139,4 +150,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .header *, .header *::before { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+}
+
+/* Tablette : les pages ont une marge de 8 px (le texte commence à 16 px). La barre se pose sur ce bord
+   et le logo sur la ligne du texte, pour que les titres de page s'alignent avec la barre. */
+@media (min-width: 834px) and (max-width: 1193.98px) {
+  .bar { left: 0.5rem; }
+  .logo { padding-left: 0.5rem; }
+  .nav { left: 5.125rem; }
 }
