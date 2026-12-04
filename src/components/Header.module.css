@@ -59,7 +59,7 @@
 .label > span { display: block; overflow: hidden; text-overflow: ellipsis; position: relative; top: 1px; }
 .header[data-scrolled='true'] .label { opacity: 1; transition: opacity 0ms linear 183ms; }
 .crumb { display: flex; align-items: center; gap: 0.75rem; }
-.crumb a { flex-shrink: 0; color: var(--c-text-secondary); pointer-events: auto; transition: color 167ms linear; }
+.crumb a { position: relative; top: 1px; display: block; flex-shrink: 0; color: var(--c-text-secondary); pointer-events: auto; transition: color 167ms linear; }
 .crumb a:hover { color: var(--c-white); }
 .crumbName { min-width: 0; color: var(--c-mid-grey); }
 .dotBox { position: relative; flex-shrink: 0; width: 1.5rem; height: 1.5rem; margin-left: auto; }
