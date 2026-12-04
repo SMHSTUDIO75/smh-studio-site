@@ -69,3 +69,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+/* Changement de page vers une page déjà vue : fondu court du contenu. */
+html[data-page-fade='on'] main { animation: page-fade 400ms linear both; }
+@keyframes page-fade { from { opacity: 0; } to { opacity: 1; } }

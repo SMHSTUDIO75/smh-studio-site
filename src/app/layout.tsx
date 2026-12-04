@@ -5,6 +5,8 @@ import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { RouterProvider } from "@/lib/router";
 import { SkipLink } from "@/components/SkipLink";
+import { Motion } from "@/components/Motion";
+import { PageCurtain } from "@/components/PageCurtain";
 import '@/styles/globals.css';
 
 // BDO Grotesk variable (fichier de la maquette), servie localement.
@@ -33,6 +35,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           <main id="contenu" tabIndex={-1}>{children}</main>
           <Footer />
+          <Motion />
+          <PageCurtain />
         </RouterProvider>
       </body>
     </html>

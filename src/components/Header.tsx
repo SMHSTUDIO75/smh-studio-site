@@ -1,40 +1,73 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { mainNav } from '@/content/site';
+import { useCallback, useEffect, useState } from 'react';
+import { mainNav, site } from '@/content/site';
+import { menuHints } from '@/content/widgets';
 import { Link, useNav } from '@/lib/router';
 import { useParisTime } from '@/lib/useParisTime';
-import { ArrowLeft, Dots } from './Icons';
+import { ArrowLeft, Dots, DotsOpen } from './Icons';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
 import { WidgetsPanel } from './WidgetsPanel';
 import s from './Header.module.css';
 
+/**
+ * En-tête (prototypes NavDesktop / NavTablette / NavMobile, relevé Koto).
+ * Accueil : logo agrandi + liens en ligne ; passé le tiers de l'écran, la barre se remplit,
+ * le logo revient à 1, l'intitulé de page glisse et les liens sortent vers la gauche.
+ * Autres pages : barre déjà « défilée ». Le menu s'ouvre sous la barre, avec un voile flou.
+ */
 export function Header() {
   const { route } = useNav();
   const { time, offset } = useParisTime();
   const [menu, setMenu] = useState(false);
-  const [pill, setPill] = useState(false);
   const [widgets, setWidgets] = useState(false);
-  const pillRef = useRef<HTMLDivElement>(null);
+  const [touched, setTouched] = useState(false);
+  const [past, setPast] = useState(false);
   const isHome = route.key === 'home';
   const isProject = route.key === 'project';
+  const scrolled = !isHome || past;
   const current = (href: string) => (route.path === href ? 'page' : undefined);
 
-  // Fermer les menus au changement de page.
-  useEffect(() => { setMenu(false); setPill(false); setWidgets(false); }, [route.path]);
-  // Fermer la pilule au clic extérieur ou sur Échap.
+  useEffect(() => { setMenu(false); setWidgets(false); }, [route.path]);
+
+  // Accueil : état « défilé » au tiers de la hauteur d'écran (script du prototype).
   useEffect(() => {
-    if (!pill) return;
-    const out = (e: PointerEvent) => { if (!pillRef.current?.contains(e.target as Node)) setPill(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPill(false); };
-    document.addEventListener('pointerdown', out);
+    if (!isHome) return;
+    const on = () => {
+      const p = window.scrollY >= window.innerHeight / 3;
+      setPast(p);
+      if (!p) setMenu(false);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
+  }, [isHome]);
+
+  // Menu desktop : Échap et clic extérieur (le voile) le ferment.
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
     document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc); };
-  }, [pill]);
+    return () => document.removeEventListener('keydown', esc);
+  }, [menu]);
+
+  const toggleMenu = () => { setMenu((v) => !v); setWidgets(false); };
+  const toggleWidgets = () => { setWidgets((v) => !v); setTouched(true); setMenu(false); };
+  const closeWidgets = useCallback(() => setWidgets(false), []);
+  const closeMenu = useCallback(() => setMenu(false), []);
 
   return (
     <>
-      <header className={s.header}>
+      <header
+        className={s.header}
+        data-scrolled={scrolled}
+        data-menu={menu}
+        data-w={widgets}
+        data-wout={!widgets && touched}
+        data-wide={route.key === 'work' || isProject}
+        data-home={isHome}
+      >
         {/* Mobile : page projet = carré noir de retour seul (décision validée). */}
         {isProject ? (
           <Link href="/work/" className={`${s.back} ${s.mOnly}`} aria-label="Retour aux projets"><ArrowLeft /></Link>
@@ -42,54 +75,86 @@ export function Header() {
           <div className={s.mOnly}>
             <Link href="/" aria-label="SMH STUDIO, accueil" className={s.mLogo}><Logo width={59} /></Link>
             <div className={s.mActions}>
-              <button type="button" className={`${s.glass} ${s.menuBtn} t-over`} aria-expanded={menu} aria-controls="menu-mobile" onClick={() => setMenu(true)}>Menu</button>
-              <button type="button" className={`${s.glass} ${s.sq}`} aria-label="Afficher les widgets" aria-expanded={widgets} onClick={() => setWidgets(true)}><Dots /></button>
+              <button type="button" className={`${s.mBtn} ${s.menuBtn}`} aria-expanded={menu} aria-controls="menu-mobile" onClick={toggleMenu}>
+                <span className="t-over">{menu ? 'Fermer' : 'Menu'}</span>
+              </button>
+              <button type="button" className={`${s.mBtn} ${s.sq}`} data-on={widgets} aria-label={widgets ? 'Masquer les widgets' : 'Afficher les widgets'} aria-expanded={widgets} onClick={toggleWidgets}>
+                {widgets ? <DotsOpen /> : <Dots />}
+              </button>
             </div>
           </div>
         )}
 
         {/* Tablette et desktop */}
         <div className={s.dOnly}>
-          {isHome ? (
-            <>
-              <div className={s.homeLogo}><Link href="/" aria-label="SMH STUDIO, accueil"><Logo /></Link></div>
-              <nav aria-label="Navigation principale" className={s.nav}>
-                {mainNav.map((n) => <Link key={n.href} href={n.href} className="t-over" aria-current={current(n.href)}>{n.label}</Link>)}
-              </nav>
-            </>
-          ) : (
-            <div ref={pillRef} className={s.pill} data-open={pill} data-wide={route.key === 'work' || isProject}>
-              <div className={s.pillBar}>
-                <Link href="/" aria-label="SMH STUDIO, accueil" className={s.pillLogo}><Logo /></Link>
-                {isProject && (
-                  <span className={`${s.crumb} t-over`}>
-                    <Link href="/work/">Work</Link>
-                    <span className={s.crumbName}>{route.label}</span>
-                  </span>
-                )}
-                <button type="button" className={s.pillToggle} aria-expanded={pill} aria-controls="menu-pilule" onClick={() => setPill((v) => !v)}>
-                  {!isProject && <span className={`${s.pillLabel} t-over`}>{route.label}</span>}
-                  <span className={s.pillDot} aria-hidden="true" />
-                  <span className="sr-only">{pill ? 'Fermer le menu' : 'Ouvrir le menu'}</span>
-                </button>
+          <button type="button" className={s.veil} aria-label="Fermer le menu" tabIndex={-1} onClick={closeMenu} />
+          <div className={s.bar}>
+            <div className={s.barIn}>
+              <div className={s.bg} />
+              <div className={s.row}>
+                <div className={s.logo}><Link href="/" aria-label="SMH STUDIO, accueil"><Logo /></Link></div>
+                <div className={s.lw}>
+                  {isProject ? (
+                    <span className={`${s.label} ${s.crumb}`}>
+                      <Link href="/work/" className="t-over">Work</Link>
+                      <span className={`${s.crumbName} t-over`}>{route.label}</span>
+                    </span>
+                  ) : (
+                    <span className={s.label}><span className="t-over">{route.label}</span></span>
+                  )}
+                  <span className={s.dotBox} aria-hidden="true"><span className={s.dot} /><span className={s.line} /></span>
+                </div>
+                <button type="button" className={s.toggle} aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={menu} aria-controls="menu-barre" onClick={toggleMenu} tabIndex={scrolled ? 0 : -1} />
               </div>
-              <nav id="menu-pilule" aria-label="Navigation principale" className={s.pillMenu}>
-                <ul>
-                  {[{ label: 'Accueil', href: '/' }, ...mainNav].map((n) => (
-                    <li key={n.href}><Link href={n.href} className="t-over" aria-current={current(n.href)} tabIndex={pill ? 0 : -1}>{n.label}</Link></li>
-                  ))}
-                </ul>
-              </nav>
+              <div className={s.menu}>
+                <div>
+                  <div className={s.mList} id="menu-barre" aria-hidden={!menu} inert={!menu}>
+                    <nav aria-label="Menu" className={s.mLinks}>
+                      {mainNav.map((n) => (
+                        <Link key={n.href} href={n.href} className={s.ml} aria-current={current(n.href)}>
+                          <span className={s.mli}>
+                            <span className={s.pill}><span className={s.fill} /></span>
+                            <span className={s.roll}>
+                              <span className={s.r1}>{n.label}</span>
+                              <span className={s.r2} aria-hidden="true">{menuHints[n.href]}</span>
+                            </span>
+                          </span>
+                        </Link>
+                      ))}
+                    </nav>
+                    <div className={s.soc}>
+                      <div className={s.socIn}>
+                        <h2>Réseaux</h2>
+                        <ul>
+                          {site.socials.map((x) => <li key={x.label}><a href={x.href} title="Lien à fournir" onClick={(e) => e.preventDefault()}>{x.label}</a></li>)}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+          </div>
+
+          {isHome && (
+            <nav aria-label="Navigation principale" className={s.nav} inert={scrolled || menu}>
+              <div className={s.navIn}>
+                {mainNav.map((n) => <Link key={n.href} href={n.href} className="t-over" aria-current={current(n.href)}>{n.label}</Link>)}
+              </div>
+            </nav>
           )}
-          <button type="button" className={s.widgetsBtn} aria-label="Afficher les widgets" aria-expanded={widgets} onClick={() => setWidgets(true)}>
-            <span className={`${s.widgetsTime} t-over`}>{time} {offset}</span>
-            <span className={s.widgetsIcon}><Dots /></span>
-          </button>
+
+          <div className={s.w}>
+            <button type="button" className={s.wb} aria-label={widgets ? 'Masquer les widgets' : 'Afficher les widgets'} aria-expanded={widgets} onClick={toggleWidgets}>
+              <span className={`${s.clock} t-over`}>{time} {offset}</span>
+              <span className={s.ico}>{widgets ? <DotsOpen /> : <Dots />}</span>
+            </button>
+          </div>
+          <div className={s.wbg} aria-hidden="true" />
         </div>
       </header>
-      <MobileMenu open={menu} onClose={() => setMenu(false)} />
-      <WidgetsPanel open={widgets} onClose={() => setWidgets(false)} />
+      <MobileMenu open={menu} onClose={closeMenu} />
+      <WidgetsPanel open={widgets} closing={!widgets && touched} onClose={closeWidgets} />
     </>
   );
 }

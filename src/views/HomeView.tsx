@@ -18,6 +18,47 @@ export function HomeView() {
   const [player, setPlayer] = useState(false);
   const [active, setActive] = useState(0);
   const cards = useRef<(HTMLLIElement | null)[]>([]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const selRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const [morph, setMorph] = useState(false);
+
+  // Vidéo plein écran qui se réduit en bandeau (Koto) et panneau Sélection lié au défilement.
+  // --p : 0 plein écran → 1 bandeau ; --sp : opacité du panneau (0 quand la section est à mi-écran, 1 au quart).
+  useEffect(() => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setMorph(true); }, []);
+  useEffect(() => {
+    if (!morph) return;
+    // La mise en page change (hauteur du bloc vidéo) : les déclencheurs d'apparition se recalculent.
+    window.dispatchEvent(new Event('resize'));
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const w = wrap.current, sel = selRef.current;
+      if (w) {
+        const d = w.offsetHeight - innerHeight;
+        const p = d > 0 ? Math.min(1, Math.max(0, -w.getBoundingClientRect().top / d)) : 1;
+        w.style.setProperty('--p', p.toFixed(4));
+      }
+      if (sel) {
+        const top = sel.getBoundingClientRect().top;
+        sel.style.setProperty('--sp', Math.min(1, Math.max(0, (innerHeight * 0.5 - top) / (innerHeight * 0.25))).toFixed(3));
+      }
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [morph]);
+
+  // Pastille « Lire » qui suit le curseur sur la vidéo (desktop).
+  const pillMove = (e: React.MouseEvent<HTMLElement>) => {
+    const el = pillRef.current; if (!el) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    el.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px) translate(-50%, -50%)`;
+    el.style.opacity = '1';
+  };
+  const pillHide = () => { if (pillRef.current) pillRef.current.style.opacity = '0'; };
 
   // Sélection desktop : le projet le plus proche du centre de l'écran devient actif (version socle de A6–A8).
   useEffect(() => {
@@ -32,14 +73,18 @@ export function HomeView() {
 
   return (
     <>
-      <section aria-label="Présentation">
+      <section aria-label="Présentation" data-morph={morph}>
+        <div ref={wrap} className={s.heroWrap}>
         <div className={s.hero}>
           <AutoVideo className={s.heroVideo} src={media(home.showreel.id)} paused={paused} />
+          <button type="button" className={s.pz} aria-label="Lire la bande démo" tabIndex={-1} onClick={() => setPlayer(true)} onMouseMove={pillMove} onMouseLeave={pillHide} />
+          <span ref={pillRef} className={s.cur} aria-hidden="true"><Play /><span className="t-over">Lire</span></span>
           <button type="button" className={s.play} aria-label="Lire la bande démo" onClick={() => setPlayer(true)}><Play /></button>
           <h1 className={`${s.h1} t-display`}>{site.name}<span lang="en">{site.tagline}</span></h1>
           <button type="button" className={s.pause} aria-label={paused ? 'Relancer la vidéo' : 'Mettre la vidéo en pause'} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
             <VideoToggle paused={paused} />
           </button>
+        </div>
         </div>
         <div className={s.intro}>
           <AutoVideo className={s.introVideo} src={media(home.showreel.id)} paused={paused} />
@@ -52,12 +97,12 @@ export function HomeView() {
         </div>
       </section>
 
-      <section aria-labelledby="h-selection" className={s.sel}>
+      <section ref={selRef} aria-labelledby="h-selection" className={s.sel} data-morph={morph}>
         <h2 id="h-selection" className={`${s.selTitleM} t-sec`}>{home.selection.title}</h2>
         <div className={s.panel} aria-hidden="true">
-          <p className={`${s.panelTitle} t-hero`}>{home.selection.title}<span className={s.panelName}>{cur.name}</span></p>
-          <p className={`${s.panelText} t-body`}>{cur.intro ?? cur.summary}</p>
-          <div className={s.panelMini}>
+          <p className={`${s.panelTitle} t-hero`}>{home.selection.title}<span className={s.panelName}><span key={cur.slug}>{cur.name}</span></span></p>
+          <p key={`t-${cur.slug}`} className={`${s.panelText} ${s.fade} t-body`}>{cur.intro ?? cur.summary}</p>
+          <div key={`m-${cur.slug}`} className={`${s.panelMini} ${s.fade}`}>
             {cur.thumb && <img src={media(cur.thumb.id)} alt="" style={{ background: cur.thumb.bg }} />}
             <div className={s.panelMeta}>
               <span className="t-small">{cur.summary}</span>

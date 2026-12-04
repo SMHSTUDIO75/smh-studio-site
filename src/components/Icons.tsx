@@ -40,3 +40,14 @@ export const VideoToggle = ({ paused }: { paused: boolean }) => (
 export const Plus = ({ size, className }: P) => (
   <svg {...svg(size)} className={className}><path d="M5 8.41V1.58 M1.58 5H8.41" stroke="currentColor" strokeWidth="1" strokeLinecap="square" fill="none" /></svg>
 );
+/** Widgets ouverts : les quatre points aux coins. */
+export const DotsOpen = ({ size, className }: P) => (
+  <svg {...svg(size)} className={className}>
+    <circle cx="1" cy="1" r="1" fill="currentColor" /><circle cx="9" cy="1" r="1" fill="currentColor" />
+    <circle cx="1" cy="9" r="1" fill="currentColor" /><circle cx="9" cy="9" r="1" fill="currentColor" />
+  </svg>
+);
+/** Retourner la carte. */
+export const Turn = ({ size, className }: P) => (
+  <svg {...svg(size)} className={className}><path d="M8.4 5.6A3.5 3.5 0 1 1 7.6 2.6" stroke="currentColor" fill="none" /><path d="M8.3 1.2V3.4H6.1" stroke="currentColor" strokeLinecap="square" fill="none" /></svg>
+);

@@ -1,0 +1,29 @@
+'use client';
+// Réglages communs des animations (GSAP 3.15 : ScrollTrigger et SplitText, gratuits depuis la 3.13).
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { CustomEase } from 'gsap/CustomEase';
+
+let ready = false;
+export function initGsap() {
+  if (ready || typeof window === 'undefined') return gsap;
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+  CustomEase.create('quiet', 'M0,0 C0.15,0 0.15,1 1,1');
+  CustomEase.create('quietExit', 'M0,0 C0.85,0 0.85,1 1,1');
+  ready = true;
+  return gsap;
+}
+
+/** Courbes du design system (tokens --ease-quiet / --ease-quiet-exit), déclarées avec CustomEase. */
+export const EASE = { quiet: 'quiet', quietExit: 'quietExit' };
+
+export const reducedMotion = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Niveau d'animation : « koto » (strict, relevé sur Koto) ou « enrichi » (apparitions en plus). Défaut : enrichi. */
+export type MotionLevel = 'koto' | 'enrichi';
+export function motionLevel(): MotionLevel {
+  try { return (localStorage.getItem('smh-motion') as MotionLevel) || 'enrichi'; } catch { return 'enrichi'; }
+}
+
+export { gsap, ScrollTrigger, SplitText };

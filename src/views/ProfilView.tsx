@@ -21,8 +21,8 @@ export function ProfilView() {
           ))}</ul></nav>
         </div>
       </section>
-      {/* Bandeau : parallaxe prévue à l'étape des animations (data-parallax dans la maquette). */}
-      <div className={s.banner}><div className={s.bannerMedia}><img src={media(p.banner.id)} alt={p.banner.alt} /></div></div>
+      {/* Bandeau : parallaxe Koto, le média glisse dans son cadre. */}
+      <div className={s.banner} data-parallax="-5,40"><div className={s.bannerMedia} data-parallax-media><img src={media(p.banner.id)} alt={p.banner.alt} /></div></div>
 
       <section id="valeurs" aria-labelledby="h-valeurs" className={s.values}>
         <div className={s.rule} />

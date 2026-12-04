@@ -44,7 +44,7 @@ export function ServicesView() {
           ))}</ul></nav>
         </div>
       </section>
-      <div className={s.banner}><div className={s.bannerMedia}><img src={media(sv.banner.id)} alt={sv.banner.alt} /></div></div>
+      <div className={s.banner} data-parallax="-5,40"><div className={s.bannerMedia} data-parallax-media><img src={media(sv.banner.id)} alt={sv.banner.alt} /></div></div>
 
       <section aria-labelledby="h-services" className={s.services}>
         <div className={s.rule} />

@@ -1,0 +1,6 @@
+/* Rideau : le nom apparaît par le bas (300 ms), puis le panneau se retire vers le haut (900 ms). */
+.curtain { position: fixed; inset: 0; z-index: var(--z-curtain); display: flex; align-items: flex-end; padding: 1rem 1.75rem 1.5rem; background: var(--c-black); pointer-events: none; animation: curtain-out 900ms var(--ease-curtain-out) 550ms both; }
+.label { margin: 0; overflow: hidden; color: var(--c-white); }
+.label span { display: block; animation: curtain-text 450ms var(--ease-curtain-text) 50ms both; }
+@keyframes curtain-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes curtain-text { from { transform: translateY(100%); } to { transform: none; } }

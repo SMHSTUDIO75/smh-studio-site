@@ -1,9 +1,19 @@
-.root { position: fixed; inset: 0; z-index: var(--z-panel); display: flex; flex-direction: column; padding: 1rem; background: var(--c-black-a95); -webkit-backdrop-filter: blur(var(--blur-glass-medium)); backdrop-filter: blur(var(--blur-glass-medium)); opacity: 0; visibility: hidden; transition: opacity var(--duration-250) linear, visibility 0s linear var(--duration-250); }
-.root[data-open='true'] { opacity: 1; visibility: visible; transition: opacity var(--duration-250) linear; }
-.top { display: flex; align-items: center; justify-content: space-between; height: 2.875rem; padding-left: 0.25rem; }
-.close { width: 5rem; height: 2.8125rem; border-radius: var(--radius-xs); background: var(--c-button-bg); }
-.list { list-style: none; margin: 3rem 0 0; padding: 0; }
-.list a { display: block; padding: 0.25rem 0; }
-.list a[aria-current='page'] { color: var(--c-text-secondary); }
-.foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+/* Menu mobile, valeurs du prototype NavMobile. L'en-tête (z 41) reste au-dessus : « Menu » devient « Fermer ». */
+.root { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; padding-top: 4rem; overflow-y: auto; background: rgba(6, 6, 6, .9); -webkit-backdrop-filter: blur(2.5rem); backdrop-filter: blur(2.5rem); opacity: 0; visibility: hidden; transition: opacity 500ms cubic-bezier(.15, 0, .3, 1), visibility 0s linear 500ms; }
+.root[data-open='true'] { opacity: 1; visibility: visible; transition: opacity 500ms cubic-bezier(.15, 0, .3, 1); }
+.pages { display: flex; flex-direction: column; gap: 2.25rem; padding: 2.25rem 1rem; }
+.pages h2, .soc h2 { margin: 0; color: var(--c-text-secondary); font-weight: 400; }
+.links { display: flex; flex-direction: column; gap: 0.75rem; }
+.links a, .soc a, .legal a { opacity: 0; transform: translateY(-20px); transition: transform 283ms cubic-bezier(.18, .06, .3, .98), opacity 283ms cubic-bezier(.18, .06, .3, .98); }
+.root[data-open='true'] .links a, .root[data-open='true'] .soc a, .root[data-open='true'] .legal a { opacity: 1; transform: translateY(0); transition-delay: 50ms; }
+.links a { display: block; font-size: 1.625rem; line-height: 1.2; font-weight: 300; color: var(--c-white); }
+.links a[aria-current='page'] { color: var(--c-text-secondary); }
+.soc { display: flex; flex-direction: column; gap: 1.5rem; margin-top: auto; padding: 1.5rem 1rem; border-top: 1px solid rgba(255, 255, 255, .1); }
+.soc ul { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.soc a { display: block; color: var(--c-white); }
+.legal { display: flex; gap: 1rem; padding: 0 1rem 1rem; }
+.legal a { font-size: 0.8125rem; line-height: 1.25; color: #808080; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.copy { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 0.8125rem; line-height: 1.25; color: #808080; }
+.copyDot { display: block; width: 3px; height: 3px; border-radius: 50%; background: var(--c-mid-grey); }
 @media (min-width: 834px) { .root { display: none; } }
+@media (prefers-reduced-motion: reduce) { .root, .root * { transition-duration: 0ms !important; transition-delay: 0ms !important; } }

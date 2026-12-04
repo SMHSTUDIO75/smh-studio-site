@@ -1,0 +1,58 @@
+'use client';
+// Apparitions au scroll et parallaxes, remises à zéro à chaque changement de page.
+// - Lignes (Koto) : grands textes .t-sec et [data-reveal=lines], ligne par ligne dans un masque.
+// - Médias (enrichi) : images qui se révèlent en fondu et léger zoom arrière, dans leur cadre.
+// - Parallaxe (Koto) : [data-parallax] > [data-parallax-media], le média glisse dans son cadre.
+// Rien de tout cela si « réduire les animations » est actif.
+import { useEffect } from 'react';
+import { useNav } from '@/lib/router';
+import { EASE, initGsap, motionLevel, reducedMotion, ScrollTrigger, SplitText } from '@/lib/motion';
+
+const LINES = 'main .t-sec:not([data-reveal=off]), main [data-reveal=lines]';
+const MEDIA = 'main img:not([data-reveal=off]):not([aria-hidden=true] img)';
+
+export function Motion() {
+  const { route } = useNav();
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const gsap = initGsap();
+    const enrichi = motionLevel() === 'enrichi';
+    let ctx: gsap.Context | undefined;
+    const splits: SplitText[] = [];
+    // On attend que la vue soit peinte et que les polices soient prêtes (le découpage en lignes en dépend).
+    const raf = requestAnimationFrame(() => {
+      document.fonts.ready.then(() => {
+        ctx = gsap.context(() => {
+          document.querySelectorAll<HTMLElement>(LINES).forEach((el) => {
+            if (el.closest('[data-reveal-skip]')) return;
+            const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'rv-line' });
+            splits.push(split);
+            gsap.from(split.lines, {
+              yPercent: 100, duration: 0.9, ease: EASE.quiet, stagger: 0.08,
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            });
+          });
+          if (enrichi) {
+            document.querySelectorAll<HTMLImageElement>(MEDIA).forEach((img) => {
+              if (img.closest('[data-reveal-skip], header, footer, [data-parallax]')) return;
+              gsap.from(img, {
+                opacity: 0, scale: 1.06, duration: 1.1, ease: EASE.quiet,
+                scrollTrigger: { trigger: img.parentElement ?? img, start: 'top 92%', once: true },
+              });
+            });
+          }
+          document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((frame) => {
+            const m = frame.querySelector('[data-parallax-media]');
+            if (!m) return;
+            // data-parallax="a,b" : course du média en % de sa hauteur (défaut -12 → 12).
+            const [a, b] = (frame.dataset.parallax || '-12,12').split(',').map(Number);
+            gsap.fromTo(m, { yPercent: a }, { yPercent: b, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
+          });
+        });
+        ScrollTrigger.refresh();
+      });
+    });
+    return () => { cancelAnimationFrame(raf); ctx?.revert(); splits.forEach((s) => s.revert()); };
+  }, [route.path]);
+  return null;
+}

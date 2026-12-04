@@ -8,7 +8,8 @@ export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => v
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const el = ref.current;
-    const focusables = () => Array.from(el?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,textarea,[tabindex]:not([tabindex="-1"])') ?? []);
+    const focusables = () => Array.from(el?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,textarea,[tabindex]') ?? [])
+      .filter((x) => x.tabIndex >= 0 && x.getClientRects().length > 0);
     requestAnimationFrame(() => focusables()[0]?.focus());
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return onClose();

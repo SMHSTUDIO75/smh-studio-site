@@ -1,16 +1,21 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-/** Heure de Paris « 18:40 » et décalage « UTC+1 » (UTC+2 en été), mis à jour chaque minute. */
-export function useParisTime() {
-  const [v, setV] = useState({ time: '--:--', offset: 'UTC+1' });
+type ParisTime = { time: string; offset: string; h: number; m: number; weekday: string };
+
+function read(now: Date): ParisTime {
+  const p: Record<string, string> = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short', timeZoneName: 'shortOffset' })
+    .formatToParts(now).forEach((x) => { p[x.type] = x.value; });
+  const h = parseInt(p.hour, 10), m = parseInt(p.minute, 10);
+  return { time: `${p.hour}:${p.minute}`, offset: (p.timeZoneName ?? 'GMT+1').replace('GMT', 'UTC'), h, m, weekday: p.weekday ?? 'Mon' };
+}
+
+/** Heure de Paris « 18:40 », décalage « UTC+1 » (UTC+2 en été) et jour, mis à jour toutes les 15 s. */
+export function useParisTime(): ParisTime {
+  const [v, setV] = useState<ParisTime>({ time: '--:--', offset: 'UTC+1', h: 12, m: 0, weekday: 'Mon' });
   useEffect(() => {
-    const tick = () => {
-      const now = new Date();
-      const time = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(now);
-      const tz = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', timeZoneName: 'shortOffset' }).formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT+1';
-      setV({ time, offset: tz.replace('GMT', 'UTC') });
-    };
+    const tick = () => setV(read(new Date()));
     tick();
     const id = window.setInterval(tick, 15000);
     return () => window.clearInterval(id);

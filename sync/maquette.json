@@ -1,18 +1,103 @@
 {
-  "maquette": { "slug": "3b7525a9-7d2e-4ea8-89db-8784ed1642c7", "version": "1796335297-8205", "lue_le": "2026-12-04" },
+  "maquette": {
+    "slug": "3b7525a9-7d2e-4ea8-89db-8784ed1642c7",
+    "version": "1796335297-8205",
+    "lue_le": "2026-12-04"
+  },
   "note": "Correspondance planche -> fichiers du code. Quand la maquette change de version, relire les planches listées ici et comparer (sync/collect.sh). Les planches Proto* ne font pas autorité.",
   "planches": {
-    "Main / Tablette / Desktop": ["src/views/HomeView.tsx", "src/views/Home.module.css", "src/content/home.ts"],
-    "Work*": ["src/views/WorkView.tsx", "src/views/Work.module.css", "src/content/work.ts"],
-    "Projet* / ProjetCjf* / ProjetKilira*": ["src/views/ProjectView.tsx", "src/views/Project.module.css", "src/content/projectPages.ts", "src/content/projects.ts"],
-    "Profil*": ["src/views/ProfilView.tsx", "src/views/Profil.module.css", "src/content/profil.ts"],
-    "Services*": ["src/views/ServicesView.tsx", "src/views/Services.module.css", "src/content/services.ts"],
-    "Contact* / ContactErreur* / ContactEnvoye*": ["src/views/ContactView.tsx", "src/views/Contact.module.css", "src/content/contact.ts"],
-    "NotFound*": ["src/views/NotFoundView.tsx", "src/views/NotFound.module.css"],
-    "MentionsLegales* / Confidentialite*": ["src/views/LegalView.tsx", "src/views/Legal.module.css", "src/content/legal.ts"],
-    "Nav* / Widgets* (prototypes)": ["src/components/Header.tsx", "src/components/MobileMenu.tsx", "src/components/WidgetsPanel.tsx"],
-    "Pied de page (toutes)": ["src/components/Footer.tsx", "src/components/MiniCard.tsx"]
+    "Main / Tablette / Desktop": [
+      "src/views/HomeView.tsx",
+      "src/views/Home.module.css",
+      "src/content/home.ts"
+    ],
+    "Work*": [
+      "src/views/WorkView.tsx",
+      "src/views/Work.module.css",
+      "src/content/work.ts"
+    ],
+    "Projet* / ProjetCjf* / ProjetKilira*": [
+      "src/views/ProjectView.tsx",
+      "src/views/Project.module.css",
+      "src/content/projectPages.ts",
+      "src/content/projects.ts"
+    ],
+    "Profil*": [
+      "src/views/ProfilView.tsx",
+      "src/views/Profil.module.css",
+      "src/content/profil.ts"
+    ],
+    "Services*": [
+      "src/views/ServicesView.tsx",
+      "src/views/Services.module.css",
+      "src/content/services.ts"
+    ],
+    "Contact* / ContactErreur* / ContactEnvoye*": [
+      "src/views/ContactView.tsx",
+      "src/views/Contact.module.css",
+      "src/content/contact.ts"
+    ],
+    "NotFound*": [
+      "src/views/NotFoundView.tsx",
+      "src/views/NotFound.module.css"
+    ],
+    "MentionsLegales* / Confidentialite*": [
+      "src/views/LegalView.tsx",
+      "src/views/Legal.module.css",
+      "src/content/legal.ts"
+    ],
+    "Nav* / Widgets* (prototypes)": [
+      "src/components/Header.tsx",
+      "src/components/MobileMenu.tsx",
+      "src/components/WidgetsPanel.tsx"
+    ],
+    "Pied de page (toutes)": [
+      "src/components/Footer.tsx",
+      "src/components/MiniCard.tsx"
+    ]
   },
-  "lues_en_detail": ["Main", "Tablette", "Desktop", "WorkDesktop", "WorkMobile", "ProjetDesktop", "ProjetCjfDesktop", "ProjetCjfMobile", "ProjetKiliraDesktop", "ProjetKiliraMobile", "ProjetKiliraTablette", "NotFoundDesktop", "MentionsLegalesDesktop", "ConfidentialiteMobile", "ContactDesktop", "ProfilDesktop", "ServicesDesktop"],
-  "a_relire": ["WorkTablette", "ProjetMobile", "ProjetTablette", "ProjetCjfTablette", "ProfilMobile", "ProfilTablette", "ServicesMobile", "ServicesTablette", "ContactMobile", "ContactTablette", "ContactErreur*", "ContactEnvoye*", "NotFoundMobile", "NotFoundTablette", "MentionsLegalesMobile", "MentionsLegalesTablette", "ConfidentialiteDesktop", "ConfidentialiteTablette"]
+  "lues_en_detail": [
+    "Main",
+    "Tablette",
+    "Desktop",
+    "WorkDesktop",
+    "WorkMobile",
+    "ProjetDesktop",
+    "ProjetCjfDesktop",
+    "ProjetCjfMobile",
+    "ProjetKiliraDesktop",
+    "ProjetKiliraMobile",
+    "ProjetKiliraTablette",
+    "NotFoundDesktop",
+    "MentionsLegalesDesktop",
+    "ConfidentialiteMobile",
+    "ContactDesktop",
+    "ProfilDesktop",
+    "ServicesDesktop"
+  ],
+  "a_relire": [
+    "WorkTablette",
+    "ProjetMobile",
+    "ProjetTablette",
+    "ProjetCjfTablette",
+    "ProfilMobile",
+    "ProfilTablette",
+    "ServicesMobile",
+    "ServicesTablette",
+    "ContactMobile",
+    "ContactTablette",
+    "ContactErreur*",
+    "ContactEnvoye*",
+    "NotFoundMobile",
+    "NotFoundTablette",
+    "MentionsLegalesMobile",
+    "MentionsLegalesTablette",
+    "ConfidentialiteDesktop",
+    "ConfidentialiteTablette"
+  ],
+  "prototypes_lus": [
+    "NavDesktop",
+    "NavMobile"
+  ],
+  "note_prototypes": "NavDesktop et NavMobile lus en détail (barre, menu, widgets, lecteur). WidgetsDesktop/WidgetsTablette/NavTablette : non relus, la tablette reprend la mise en page desktop."
 }
