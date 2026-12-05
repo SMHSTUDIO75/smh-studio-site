@@ -1,9 +1,9 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { mainNav, site } from '@/content/site';
 import { menuHints } from '@/content/widgets';
 import { Link, useNav } from '@/lib/router';
-import { useParisTime } from '@/lib/useParisTime';
+import { useVisitorTime } from '@/lib/useVisitorTime';
 import { ArrowLeft, Dots, DotsOpen } from './Icons';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
@@ -18,7 +18,20 @@ import s from './Header.module.css';
  */
 export function Header() {
   const { route } = useNav();
-  const { time, offset } = useParisTime();
+  // Bouton des widgets : heure du visiteur, où qu'il soit (widgets-panel.html). Le panneau garde l'heure de Paris.
+  const { time, offset } = useVisitorTime();
+  // Le fond flou du bouton suit sa largeur (l'heure du visiteur varie : « UTC-5 », « UTC+5:30 »…).
+  const wRef = useRef<HTMLDivElement>(null);
+  const wbgRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const w = wRef.current, bg = wbgRef.current;
+    if (!w || !bg) return;
+    const fit = () => bg.style.setProperty('--wbw', `${w.getBoundingClientRect().width}px`);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(w);
+    return () => ro.disconnect();
+  }, []);
   const [menu, setMenu] = useState(false);
   const [widgets, setWidgets] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -154,13 +167,13 @@ export function Header() {
             </nav>
           )}
 
-          <div className={s.w}>
+          <div ref={wRef} className={s.w}>
             <button type="button" className={s.wb} aria-label={widgets ? 'Masquer les widgets' : 'Afficher les widgets'} aria-expanded={widgets} onClick={toggleWidgets}>
               <span className={`${s.clock} t-over`}>{time} {offset}</span>
               <span className={s.ico}>{widgets ? <DotsOpen /> : <Dots />}</span>
             </button>
           </div>
-          <div className={s.wbg} aria-hidden="true" />
+          <div ref={wbgRef} className={s.wbg} aria-hidden="true" />
         </div>
       </header>
       <MobileMenu open={menu} onClose={closeMenu} />

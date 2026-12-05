@@ -130,7 +130,7 @@
 .ico { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; }
 .ico svg { opacity: .7; transition: opacity 167ms linear; }
 .ico :global(circle) { transition: transform 167ms linear; }
-.wbg { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 60; width: 8.25rem; height: 2.5rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .05); -webkit-backdrop-filter: blur(1.25rem); backdrop-filter: blur(1.25rem); opacity: 0; pointer-events: none; transition: opacity 167ms linear; }
+.wbg { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 60; width: var(--wbw, 8.25rem); height: 2.5rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .05); -webkit-backdrop-filter: blur(1.25rem); backdrop-filter: blur(1.25rem); opacity: 0; pointer-events: none; transition: opacity 167ms linear; }
 .header[data-w='true'] .clock { display: none; }
 .header[data-w='true'] .wbg { width: 2.5rem; background: rgba(255, 255, 255, .1); opacity: 1; }
 .header[data-w='true'] .ico svg { opacity: 1; }
