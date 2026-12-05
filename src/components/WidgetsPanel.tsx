@@ -25,13 +25,17 @@ export function WidgetsPanel({ open, closing, onClose }: { open: boolean; closin
   const [copy, setCopy] = useState<'idle' | 'ok' | 'ko'>('idle');
   const [slide, setSlide] = useState(0);
 
-  // Histoires : une diapositive toutes les 5 s pendant que le panneau est ouvert.
+  // Histoires : 5 s par diapositive pendant que le panneau est ouvert. La fin du remplissage de la barre active
+  // fait passer à la suivante (une seule horloge : barre et image restent synchronisées) ; retour à la 1re = barres remises à zéro.
+  // Animations réduites : pas de barre animée, on garde un minuteur de 5 s.
   useEffect(() => {
     if (!open) return;
     setSlide(0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => setSlide((v) => (v + 1) % w.stories.length), 5000);
     return () => window.clearInterval(id);
   }, [open]);
+  const nextSlide = () => setSlide((v) => (v + 1) % w.stories.length);
 
   const onCopy = async (e: MouseEvent) => {
     e.stopPropagation();
@@ -96,7 +100,7 @@ export function WidgetsPanel({ open, closing, onClose }: { open: boolean; closin
         </Link>
       ))}
       <div className={s.bars} aria-hidden="true">
-        {w.stories.map((p, i) => <div key={p.slug} className={s.bar} data-state={i < slide ? 'done' : i === slide ? 'on' : 'off'}><i key={i === slide ? `on-${slide}` : 'x'} /></div>)}
+        {w.stories.map((p, i) => <div key={p.slug} className={s.bar} data-state={i < slide ? 'done' : i === slide ? 'on' : 'off'}><i key={i === slide ? `on-${slide}` : 'x'} onAnimationEnd={i === slide ? nextSlide : undefined} /></div>)}
       </div>
     </div>
   );

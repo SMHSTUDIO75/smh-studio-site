@@ -11,14 +11,19 @@ function read(now: Date): ParisTime {
   return { time: `${p.hour}:${p.minute}`, offset: (p.timeZoneName ?? 'GMT+1').replace('GMT', 'UTC'), h, m, weekday: p.weekday ?? 'Mon' };
 }
 
-/** Heure de Paris « 18:40 », décalage « UTC+1 » (UTC+2 en été) et jour, mis à jour toutes les 15 s. */
+/** Heure de Paris « 18:40 », décalage « UTC+1 » (UTC+2 en été, via Intl) et jour, mis à jour en début de chaque seconde. */
 export function useParisTime(): ParisTime {
   const [v, setV] = useState<ParisTime>({ time: '--:--', offset: 'UTC+1', h: 12, m: 0, weekday: 'Mon' });
   useEffect(() => {
-    const tick = () => setV(read(new Date()));
-    tick();
-    const id = window.setInterval(tick, 15000);
-    return () => window.clearInterval(id);
+    let id = 0;
+    // Calé sur la seconde (widgets-panel.html) : la minute change pile à l'heure, sans retard.
+    const loop = () => {
+      const next = read(new Date());
+      setV((v) => (v.time === next.time && v.offset === next.offset && v.weekday === next.weekday ? v : next));
+      id = window.setTimeout(loop, 1000 - (Date.now() % 1000));
+    };
+    loop();
+    return () => window.clearTimeout(id);
   }, []);
   return v;
 }

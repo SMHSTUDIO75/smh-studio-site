@@ -26,7 +26,9 @@
 .mBtn > * { position: relative; }
 @media (hover: hover) { .mBtn:hover::before { background: rgba(255, 255, 255, .1); } }
 .mBtn:active::before { background: rgba(255, 255, 255, .05); transition-duration: 83ms; }
-.mBtn[data-on='true']::before { background: rgba(255, 255, 255, .1); }
+/* Widgets ouverts (mobile) : fond blanc, icône noire (widgets-panel.html). */
+.mBtn[data-on='true']::before { background: var(--c-white); }
+.mBtn[data-on='true'] { color: var(--c-black); }
 .menuBtn { width: 5rem; height: 2.8125rem; }
 .sq { width: 2.75rem; height: 2.75rem; }
 .back { position: fixed; top: 1rem; left: 1rem; z-index: 41; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); background: var(--c-black); color: var(--c-white); }
