@@ -29,6 +29,7 @@
 /* Widgets ouverts (mobile) : fond blanc, icône noire (widgets-panel.html). */
 .mBtn[data-on='true']::before { background: var(--c-white); }
 .mBtn[data-on='true'] { color: var(--c-black); }
+.mBtn { transition: color 167ms linear; }
 .menuBtn { width: 5rem; height: 2.8125rem; }
 .sq { width: 2.75rem; height: 2.75rem; }
 .back { position: fixed; top: 1rem; left: 1rem; z-index: 41; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); background: var(--c-black); color: var(--c-white); }
@@ -122,7 +123,8 @@
 @media (hover: hover) { .navIn a:hover { color: var(--c-white); } }
 .header[data-scrolled='true'] .navIn a { opacity: 0; }
 
-/* Bouton des widgets : heure de Paris + quatre points qui s'écartent au survol. */
+/* Bouton des widgets (four-dots-button.html) : heure du visiteur + quatre points qui s'écartent au survol.
+   Le fond flou suit la largeur du bouton (carré de 40 px quand le panneau est ouvert) et n'apparaît qu'au survol. */
 .w { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 61; height: 2.5rem; border-radius: var(--radius-sm); mix-blend-mode: exclusion; }
 .wb { display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 0.5rem; color: var(--c-white); cursor: pointer; }
 .wb:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; border-radius: var(--radius-sm); }
@@ -131,9 +133,7 @@
 .ico svg { opacity: .7; transition: opacity 167ms linear; }
 .ico :global(circle) { transition: transform 167ms linear; }
 .wbg { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 60; width: var(--wbw, 8.25rem); height: 2.5rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .05); -webkit-backdrop-filter: blur(1.25rem); backdrop-filter: blur(1.25rem); opacity: 0; pointer-events: none; transition: opacity 167ms linear; }
-.header[data-w='true'] .clock { display: none; }
-.header[data-w='true'] .wbg { width: 2.5rem; background: rgba(255, 255, 255, .1); opacity: 1; }
-.header[data-w='true'] .ico svg { opacity: 1; }
+.header[data-w='true'] .wbg { background: rgba(255, 255, 255, .1); }
 
 /* Survols réservés aux pointeurs qui survolent (mouse-interactions.html). */
 @media (hover: hover) {

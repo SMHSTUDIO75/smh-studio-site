@@ -43,9 +43,9 @@ export const Plus = ({ size, className }: P) => (
 /** Widgets ouverts : les quatre points aux coins. */
 export const DotsOpen = ({ size, className }: P) => (
   <svg {...svg(size)} className={className}>
-    {/* Panneau ouvert : quatre petits carrés pleins (widgets-panel.html). */}
-    <rect x="1.5" y="1.5" width="3" height="3" fill="currentColor" /><rect x="5.5" y="1.5" width="3" height="3" fill="currentColor" />
-    <rect x="1.5" y="5.5" width="3" height="3" fill="currentColor" /><rect x="5.5" y="5.5" width="3" height="3" fill="currentColor" />
+    {/* Panneau ouvert : les quatre points aux coins (four-dots-button.html, Koto). */}
+    <circle cx="1" cy="1" r="1" fill="currentColor" /><circle cx="9" cy="1" r="1" fill="currentColor" />
+    <circle cx="1" cy="9" r="1" fill="currentColor" /><circle cx="9" cy="9" r="1" fill="currentColor" />
   </svg>
 );
 /** Retourner la carte. */

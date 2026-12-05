@@ -36,6 +36,14 @@ export function Header() {
   const [widgets, setWidgets] = useState(false);
   const [touched, setTouched] = useState(false);
   const [past, setPast] = useState(false);
+  // four-dots-button.html : à l'ouverture, l'heure disparaît tout de suite (carré de 40 px) ;
+  // à la fermeture, elle revient 300 ms plus tard, le temps que le panneau se ferme.
+  const [withTime, setWithTime] = useState(true);
+  useEffect(() => {
+    if (widgets) { setWithTime(false); return; }
+    const t = window.setTimeout(() => setWithTime(true), 300);
+    return () => window.clearTimeout(t);
+  }, [widgets]);
   const isHome = route.key === 'home';
   const isProject = route.key === 'project';
   const scrolled = !isHome || past;
@@ -169,7 +177,7 @@ export function Header() {
 
           <div ref={wRef} className={s.w}>
             <button type="button" className={s.wb} aria-label={widgets ? 'Masquer les widgets' : 'Afficher les widgets'} aria-expanded={widgets} onClick={toggleWidgets}>
-              <span className={`${s.clock} t-over`}>{time} {offset}</span>
+              {withTime && <span className={`${s.clock} t-over`}>{time} {offset}</span>}
               <span className={s.ico}>{widgets ? <DotsOpen /> : <Dots />}</span>
             </button>
           </div>
